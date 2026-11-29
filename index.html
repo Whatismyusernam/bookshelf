@@ -1450,7 +1450,6 @@ html.ob-app .ob-web-only{display:none!important}
 .tl-rr{font-size:10px;font-weight:700;color:#B8322E}
 body.dark .tl-rr{color:#E7867D}
 .chip.chip-rr{border-style:dashed}
-.d-sec .d-memo-h:has(#rrAdd){flex-wrap:wrap;row-gap:8px}
 .rr-sum{margin:8px 0 0;font-size:13px;color:var(--seal);font-weight:600}
 .rr-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
 .d-sec .rr-it::before{content:none}
@@ -5399,7 +5398,7 @@ function readsSecHTML(b){
     sum=`<p class="rr-sum">${parts.join(' · ')}</p>`;
   }
   const again=b.status==='done'?`<button type="button" class="d-memo-add" id="rrAgain">다시 읽기</button>`:'';
-  return `<div class="d-sec" id="rrSec"><div class="d-memo-h"><h4>읽은 기록${total>=2?` · ${total}회독`:''}</h4><span style="display:flex;gap:6px">${again}<button type="button" class="d-memo-add" id="rrAdd">+ 예전 회독 추가</button></span></div>${sum}<ul class="rr-list">${items.join('')}</ul><div id="rrForm" class="rr-form hide"></div></div>`;
+  return `<div class="d-sec" id="rrSec"><div class="d-memo-h"><h4>읽은 기록${total>=2?` · ${total}회독`:''}</h4><span style="display:flex;gap:6px">${again}</span></div>${sum}<ul class="rr-list">${items.join('')}</ul><div id="rrForm" class="rr-form hide"></div></div>`;
 }
 function rrFormHTML(r, title){
   r=r||{start:'',end:'',rate:0,note:''};

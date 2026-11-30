@@ -2841,7 +2841,14 @@ async function syncShots(b){
     if(pe) throw pe;
   }
 }
+/* 손글씨로 첨부한 책 사진: 책이 저장될 때 ♥를 자동으로 켜서, 책 상세·발췌집에 바로 보이게 해요 */
+const obHwFavPending=new Set();
+function obHwFavApply(b){
+  if(!obHwFavPending.size || !b || !Array.isArray(b.quoteShots)) return;
+  b.quoteShots.forEach(sh=>{ if(obHwFavPending.has(sh.id)){ obHwFavPending.delete(sh.id); if(!shotFav(b.id, sh.id)) toggleShotFav(b.id, sh.id); } });
+}
 async function cloudSaveBook(b){
+  obHwFavApply(b);
   const row=toRow(b);
   let { error } = await sb.from('books').upsert(row, { onConflict:'id' });
   // date_start 컬럼을 아직 Supabase에 추가하지 않은 경우: 그 칸만 빼고 다시 저장(앱은 정상 동작).
@@ -8297,7 +8304,11 @@ if (!window.OB_IS_APP && 'serviceWorker' in navigator) {   // 앱에선 서비�
     if(!blob){ showToast('이미지를 만들지 못했어요'); return; }
     const file=new File([blob],'손글씨.png',{type:'image/png'});
     const t=target; close();
+    const list=()=> t==='book'?state.photos : t==='quick'?state.quickPhotos : null;
+    const before=new Set((list()||[]).map(x=>x.id));
     if(t==='book') await addPhotos([file]); else if(t==='quick') await addQuickPhotos([file]); else if(t==='idea') await addIdeaPhotos([file]);
+    // 책에 붙인 손글씨는 저장되면 ♥(상세·발췌집에 보이기)로 표시해요
+    (list()||[]).forEach(x=>{ if(!before.has(x.id)) obHwFavPending.add(x.id); });
     showToast('손글씨를 첨부했어요');
   };
   window.openHandwriting=function(t){

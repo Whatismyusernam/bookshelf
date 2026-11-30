@@ -1440,6 +1440,27 @@ body:not(.dark) .btn.primary:hover{background:#163B6C;border-color:#163B6C}
 .d-memo-add:hover{background:var(--paper-2)}
 .d-memo-empty{font-size:12.5px;color:var(--muted);margin:8px 0 0}
 /* 표지에 메모 개수 */
+.ob-live{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 76px);z-index:8000;font:inherit;font-size:11.5px;font-weight:700;padding:7px 10px;border-radius:999px;border:1px dashed #B8322E;background:#FFF4F2;color:#B8322E;opacity:.92;cursor:pointer}
+.ob-live[hidden]{display:none}
+.hw-sheet{position:fixed;inset:0;z-index:9000;background:var(--paper);display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.hw-sheet[hidden]{display:none}
+html.hw-open,html.hw-open body{overflow:hidden}
+.hw-top{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line)}
+.hw-top strong{font-size:16px;color:var(--ink)}
+.hw-tbtn{font:inherit;font-size:15px;min-height:44px;padding:0 12px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.hw-done{color:var(--seal);font-weight:700}
+.hw-tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.hw-grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.hw-c{width:32px;height:32px;border-radius:50%;border:2px solid transparent;background:var(--c);cursor:pointer;box-shadow:inset 0 0 0 2px var(--paper)}
+.hw-c.on{border-color:var(--ink)}
+.hw-w{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.hw-w i{display:block;border-radius:50%;background:var(--ink)}
+.hw-w.on{border-color:var(--seal);box-shadow:0 0 0 1px var(--seal)}
+.hw-ic{font:inherit;font-size:13px;min-height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.hw-ic.on{border-color:var(--seal);color:var(--seal);font-weight:700}
+.hw-pad{position:relative;flex:1;min-height:0;margin:12px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#FFFDF8}
+.hw-pad canvas{position:absolute;left:0;top:0;touch-action:none}
+.hw-tip{position:absolute;left:0;right:0;top:40%;text-align:center;margin:0;font-size:14px;color:#9A917F;pointer-events:none}
 .ob-store{display:flex;width:max-content;align-items:center;gap:10px;margin:16px auto 0;padding:9px 16px 9px 14px;min-height:44px;box-sizing:border-box;border-radius:12px;background:#16243F;color:#fff;text-decoration:none;line-height:1.15;text-align:left}
 .ob-store:hover{background:#0f1a2e;color:#fff}
 .ob-store span{display:flex;flex-direction:column;font-size:15px;font-weight:700}
@@ -2099,6 +2120,7 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
       <div class="field"><label>인상 깊은 구절</label><textarea id="fQuote" placeholder="줄바꿈으로 구절 구분"></textarea>
         <div class="photo-attach">
           <button type="button" class="btn small" id="addPhotoBtn">📷 사진 첨부</button>
+          <button type="button" class="btn small" data-hw="book">✍️ 손글씨</button>
           <span class="photo-hint" id="photoHint">책 페이지를 찍어 함께 보관하세요. 저장 시 자동으로 용량을 줄입니다.</span>
         </div>
         <div class="photo-grid" id="photoGrid"></div>
@@ -2291,6 +2313,7 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
         <textarea id="qcText" placeholder="인상 깊은 구절을 입력하거나, 아래에서 페이지 사진을 첨부하세요." style="min-height:120px"></textarea>
         <div class="photo-attach">
           <button type="button" class="btn small" id="qcPhotoBtn">📷 사진 첨부</button>
+          <button type="button" class="btn small" data-hw="quick">✍️ 손글씨</button>
           <span class="photo-hint" id="qcPhotoHint">페이지를 찍어 함께 보관하세요.</span>
         </div>
         <div class="photo-grid" id="qcPhotoGrid"></div>
@@ -2552,6 +2575,7 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
         <textarea id="iaBody" placeholder="생각을 자유롭게 적거나, 아래에서 공책 사진을 첨부하세요." style="min-height:140px"></textarea>
         <div class="photo-attach">
           <button type="button" class="btn small" id="iaPhotoBtn">📷 사진 첨부</button>
+          <button type="button" class="btn small" data-hw="idea">✍️ 손글씨</button>
           <button type="button" class="btn small hide" id="iaOcrToBody">인식된 글자 → 내용에 넣기</button>
         </div>
         <div class="photo-hint" style="margin-top:6px">복사한 이미지는 Ctrl+V(붙여넣기)로 바로 첨부할 수 있어요. 사진 아래에 메모를 남길 수 있어요.</div>
@@ -8156,6 +8180,135 @@ if (!window.OB_IS_APP && 'serviceWorker' in navigator) {   // 앱에선 서비�
     navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW 등록 실패', err));
   });
 }
+</script>
+<button type="button" id="obLiveChip" class="ob-live" hidden>웹 연결 · 새로고침</button>
+<script>
+/* 개발 확인용 '웹 연결 모드'(npm run ios:live)일 때만: 앱이 overbook.co.kr을 바로 불러오는 중이라는 표시 + 최신 파일로 새로고침 */
+(function(){
+  try{
+    if(!window.OB_IS_APP || !/(^|\.)overbook\.co\.kr$/.test(location.hostname)) return;
+    const b=document.getElementById('obLiveChip'); if(!b) return;
+    b.hidden=false;
+    b.onclick=()=>{ location.replace(location.origin+'/?live='+Date.now()); };
+  }catch(e){}
+})();
+</script>
+<div id="hwSheet" class="hw-sheet" role="dialog" aria-modal="true" aria-label="손글씨 메모" hidden>
+  <div class="hw-top">
+    <button type="button" class="hw-tbtn" id="hwCancel">취소</button>
+    <strong>손글씨</strong>
+    <button type="button" class="hw-tbtn hw-done" id="hwDone">첨부하기</button>
+  </div>
+  <div class="hw-tools">
+    <div class="hw-grp" role="group" aria-label="펜 색">
+      <button type="button" class="hw-c on" data-c="#1E2430" style="--c:#1E2430" aria-label="먹색"></button>
+      <button type="button" class="hw-c" data-c="#1E4D8C" style="--c:#1E4D8C" aria-label="남색"></button>
+      <button type="button" class="hw-c" data-c="#B8322E" style="--c:#B8322E" aria-label="빨강"></button>
+      <button type="button" class="hw-c hw-hl" data-c="hl" style="--c:#F2D45C" aria-label="형광펜"></button>
+    </div>
+    <div class="hw-grp" role="group" aria-label="굵기">
+      <button type="button" class="hw-w on" data-w="2.2" aria-label="가늘게"><i style="width:4px;height:4px"></i></button>
+      <button type="button" class="hw-w" data-w="4.5" aria-label="굵게"><i style="width:8px;height:8px"></i></button>
+    </div>
+    <div class="hw-grp">
+      <button type="button" class="hw-ic" id="hwEraser" aria-label="지우개">지우개</button>
+      <button type="button" class="hw-ic" id="hwUndo" aria-label="되돌리기">↶</button>
+      <button type="button" class="hw-ic" id="hwClear">모두 지우기</button>
+      <button type="button" class="hw-ic" id="hwLines" aria-pressed="true">줄 노트</button>
+    </div>
+  </div>
+  <div class="hw-pad" id="hwPad"><canvas id="hwBg"></canvas><canvas id="hwInk"></canvas><p class="hw-tip" id="hwTip">손가락이나 Apple Pencil로 써 보세요</p></div>
+</div>
+<script>
+/* ---------- 손글씨 메모 ----------
+   종이 위에 쓴 손글씨를 이미지 한 장으로 만들어, 지금 쓰던 곳(책 구절 사진·빠른 구절·아이디어)의 사진 칸에 붙여요.
+   저장은 기존 사진과 똑같이(압축 후 첨부). Apple Pencil 필압을 쓰고, 펜을 한 번 쓰면 손바닥(손가락) 입력은 무시해요. */
+(function(){
+  const sheet=document.getElementById('hwSheet'); if(!sheet) return;
+  const pad=document.getElementById('hwPad'), bg=document.getElementById('hwBg'), ink=document.getElementById('hwInk'), tip=document.getElementById('hwTip');
+  const PAPER='#FFFDF8', LINE='#E6DCC6';
+  let target=null, strokes=[], cur=null, color='#1E2430', width=2.2, erase=false, lines=true, penSeen=false, dpr=1, W=0, H=0;
+  function size(){
+    dpr=Math.max(1,Math.min(3,window.devicePixelRatio||1));
+    const r=pad.getBoundingClientRect(); W=Math.max(200,Math.round(r.width)); H=Math.max(200,Math.round(r.height));
+    [bg,ink].forEach(c=>{ c.width=W*dpr; c.height=H*dpr; c.style.width=W+'px'; c.style.height=H+'px'; });
+    drawBg(bg.getContext('2d'),dpr); redraw();
+  }
+  function drawBg(g,k){
+    g.setTransform(k,0,0,k,0,0); g.fillStyle=PAPER; g.fillRect(0,0,W,H);
+    if(lines){ g.strokeStyle=LINE; g.lineWidth=1; for(let y=44;y<H;y+=36){ g.beginPath(); g.moveTo(16,y+.5); g.lineTo(W-16,y+.5); g.stroke(); } }
+  }
+  function seg(g,st,a,b,c){
+    const w=st.w*(st.hl?1:(0.45+0.9*(b.p||0.5)));
+    g.lineWidth=st.hl?st.w*4:w; g.beginPath();
+    g.moveTo((a.x+b.x)/2,(a.y+b.y)/2); g.quadraticCurveTo(b.x,b.y,(b.x+c.x)/2,(b.y+c.y)/2); g.stroke();
+  }
+  function style(g,st){
+    g.lineCap='round'; g.lineJoin='round';
+    g.globalCompositeOperation=st.er?'destination-out':'source-over';
+    g.strokeStyle=st.er?'#000':(st.hl?'rgba(242,212,92,.45)':st.c);
+    if(st.er) g.lineWidth=18;
+  }
+  function paint(g,st){
+    style(g,st); const p=st.pts;
+    if(p.length<3){ const a=p[0], b=p[p.length-1]; g.lineWidth=st.er?18:(st.hl?st.w*4:st.w); g.beginPath(); g.moveTo(a.x,a.y); g.lineTo(b.x+.01,b.y); g.stroke(); return; }
+    if(st.hl||st.er){ g.lineWidth=st.er?18:st.w*4; g.beginPath(); g.moveTo(p[0].x,p[0].y); for(let i=1;i<p.length-1;i++) g.quadraticCurveTo(p[i].x,p[i].y,(p[i].x+p[i+1].x)/2,(p[i].y+p[i+1].y)/2); g.stroke(); return; }
+    for(let i=1;i<p.length-1;i++) seg(g,st,p[i-1],p[i],p[i+1]);
+  }
+  function redraw(){ const g=ink.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.globalCompositeOperation='source-over'; g.clearRect(0,0,W,H); strokes.forEach(st=>paint(g,st)); tip.hidden=strokes.length>0; }
+  function pt(e){ const r=ink.getBoundingClientRect(); return { x:e.clientX-r.left, y:e.clientY-r.top, p:(e.pointerType==='pen'?(e.pressure||0.5):0.5) }; }
+  ink.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='pen') penSeen=true;
+    if(penSeen && e.pointerType==='touch') return;          // 펜을 쓰는 중엔 손바닥 무시
+    e.preventDefault(); try{ ink.setPointerCapture(e.pointerId); }catch(_){}
+    cur={ id:e.pointerId, c:color, w:width, hl:color==='hl', er:erase, pts:[pt(e)] }; strokes.push(cur); tip.hidden=true;
+  });
+  ink.addEventListener('pointermove',e=>{
+    if(!cur || e.pointerId!==cur.id) return; e.preventDefault();
+    const evs=(e.getCoalescedEvents&&e.getCoalescedEvents().length)?e.getCoalescedEvents():[e];
+    const g=ink.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); style(g,cur);
+    evs.forEach(ev=>{ const q=pt(ev), p=cur.pts;
+      if(cur.hl||cur.er){ const a=p[p.length-1]; g.lineWidth=cur.er?18:cur.w*4; g.beginPath(); g.moveTo(a.x,a.y); g.lineTo(q.x,q.y); g.stroke(); p.push(q); return; }
+      p.push(q); if(p.length>=3) seg(g,cur,p[p.length-3],p[p.length-2],p[p.length-1]); });
+  });
+  const end=e=>{ if(!cur || (e && e.pointerId!==cur.id)) return; cur=null; if(strokes.some(s=>s.hl)) redraw(); };
+  ink.addEventListener('pointerup',end); ink.addEventListener('pointercancel',end);
+  ['touchstart','touchmove'].forEach(t=>ink.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+  sheet.querySelectorAll('.hw-c').forEach(b=>b.onclick=()=>{ color=b.dataset.c; erase=false; document.getElementById('hwEraser').classList.remove('on'); sheet.querySelectorAll('.hw-c').forEach(x=>x.classList.toggle('on',x===b)); });
+  sheet.querySelectorAll('.hw-w').forEach(b=>b.onclick=()=>{ width=+b.dataset.w; sheet.querySelectorAll('.hw-w').forEach(x=>x.classList.toggle('on',x===b)); });
+  document.getElementById('hwEraser').onclick=function(){ erase=!erase; this.classList.toggle('on',erase); };
+  document.getElementById('hwUndo').onclick=()=>{ strokes.pop(); redraw(); };
+  document.getElementById('hwClear').onclick=()=>{ if(!strokes.length) return; if(confirm('쓴 내용을 모두 지울까요?')){ strokes=[]; redraw(); } };
+  document.getElementById('hwLines').onclick=function(){ lines=!lines; this.setAttribute('aria-pressed',lines); this.classList.toggle('on',lines); drawBg(bg.getContext('2d'),dpr); };
+  function close(){ sheet.hidden=true; document.documentElement.classList.remove('hw-open'); window.removeEventListener('resize',size); }
+  function inkBox(){
+    const g=ink.getContext('2d'), d=g.getImageData(0,0,ink.width,ink.height).data; let x0=1e9,y0=1e9,x1=-1,y1=-1;
+    for(let y=0;y<ink.height;y+=2) for(let x=0;x<ink.width;x+=2){ if(d[(y*ink.width+x)*4+3]>8){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; } }
+    if(x1<0) return null;
+    const m=24*dpr; return { x:Math.max(0,x0-m), y:Math.max(0,y0-m), w:Math.min(ink.width,x1+m)-Math.max(0,x0-m), h:Math.min(ink.height,y1+m)-Math.max(0,y0-m) };
+  }
+  document.getElementById('hwCancel').onclick=()=>{ if(strokes.length && !confirm('쓴 내용을 버리고 닫을까요?')) return; close(); };
+  document.getElementById('hwDone').onclick=async()=>{
+    const box=inkBox(); if(!box){ showToast('아직 쓴 내용이 없어요'); return; }
+    const out=document.createElement('canvas'); out.width=Math.max(box.w,Math.round(320*dpr)); out.height=box.h;
+    const g=out.getContext('2d'); g.fillStyle=PAPER; g.fillRect(0,0,out.width,out.height);
+    g.drawImage(bg,box.x,box.y,box.w,box.h,0,0,box.w,box.h); g.drawImage(ink,box.x,box.y,box.w,box.h,0,0,box.w,box.h);
+    const blob=await new Promise(r=>out.toBlob(r,'image/png'));
+    if(!blob){ showToast('이미지를 만들지 못했어요'); return; }
+    const file=new File([blob],'손글씨.png',{type:'image/png'});
+    const t=target; close();
+    if(t==='book') await addPhotos([file]); else if(t==='quick') await addQuickPhotos([file]); else if(t==='idea') await addIdeaPhotos([file]);
+    showToast('손글씨를 첨부했어요');
+  };
+  window.openHandwriting=function(t){
+    target=t; strokes=[]; cur=null; penSeen=false; erase=false;
+    document.getElementById('hwEraser').classList.remove('on');
+    document.getElementById('hwLines').classList.toggle('on',lines);
+    sheet.hidden=false; document.documentElement.classList.add('hw-open');
+    requestAnimationFrame(size); window.addEventListener('resize',size);
+  };
+  document.querySelectorAll('[data-hw]').forEach(b=>b.onclick=()=>openHandwriting(b.dataset.hw));
+})();
 </script>
 </body>
 </html>

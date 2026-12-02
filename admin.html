@@ -73,6 +73,13 @@
   .rp-snap{font-size:12px;color:var(--soft);background:var(--bg);border-radius:8px;padding:6px 8px;white-space:pre-wrap;word-break:break-all}
   .rp-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
   .rp-count{font-size:12px;color:var(--muted);font-weight:500;margin-left:4px}
+  .mb-tools{display:flex;gap:8px;align-items:center;margin:4px 0 8px;flex-wrap:wrap}
+  .mb-tools input{flex:1;min-width:160px;padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:13px}
+  .mb-tools .rp-meta{white-space:nowrap}
+  #members td.nick{font-weight:600}
+  #members td.nick small{font-weight:400;color:var(--muted);margin-left:4px}
+  #members td.feats{text-align:left;white-space:normal;min-width:140px;color:var(--soft)}
+  #members tr.cold td{color:var(--muted)}
   .hide{display:none!important}
 </style>
 </head>
@@ -102,12 +109,16 @@
       <div class="card"><h2>최근 30일 가입 흐름</h2><div class="sub">소개 화면 → 시작하기 → 가입 → 첫 책 등록</div><div class="funnel" id="funnel"></div></div>
     </div>
     <div class="card" style="margin-top:12px"><h2>새 기능 사용 (최근 30일)</h2><div class="sub">11/17부터 기록</div><div class="tablewrap" id="features"></div></div>
+    <div class="card" style="margin-top:12px"><h2>회원별 활동<span class="rp-count" id="mbCount"></span></h2><div class="sub">닉네임과 활동 숫자만 보여요(이메일·책 내용은 안 보여요) · 최근 활동한 순</div>
+      <div class="mb-tools"><input id="mbQ" type="search" placeholder="닉네임으로 찾기" autocomplete="off"></div>
+      <div class="tablewrap" id="members"><div class="empty">불러오는 중…</div></div>
+    </div>
     <div class="card" style="margin-top:12px" id="rpCard"><h2>신고<span class="rp-count" id="rpCount"></span></h2><div class="sub">친구 기능에서 들어온 신고 · 24시간 안에 확인해 주세요 · 처리한 지 1년 지난 신고는 자동으로 지워져요</div>
       <div class="rp-filter" id="rpFilter"><button class="btn on" data-st="open">처리 대기</button><button class="btn" data-st="done">처리함</button><button class="btn" data-st="dismissed">문제없음</button><button class="btn" data-st="all">전체</button></div>
       <div id="rpList"><div class="empty">불러오는 중…</div></div>
     </div>
     <div class="card" style="margin-top:12px"><h2>주별 표</h2><div class="sub">차트의 숫자를 표로</div><div class="tablewrap" id="weekTable"></div></div>
-    <p class="note">운영자 본인 계정은 모든 숫자에서 빠져 있어요. 숫자는 모두 집계값이며, 개인별 기록은 이 화면에 나오지 않아요.</p>
+    <p class="note">운영자 본인 계정은 모든 숫자에서 빠져 있어요. '회원별 활동' 표는 닉네임과 활동 숫자만 보여 주고, 이메일·책 제목·메모 같은 내용은 보여 주지 않아요.</p>
   </main>
 </div>
 <script>
@@ -133,6 +144,7 @@ async function load(){
   }
   $('gate').classList.add('hide'); $('main').classList.remove('hide');
   render(data);
+  loadMembers();
   loadReports();
   const t=new Date(data.generated_at); $('when').textContent=`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')} 기준`;
 }
@@ -283,6 +295,36 @@ $('rpList').addEventListener('click',async e=>{
   if(error){ b.disabled=false; alert('바꾸지 못했어요: '+(error.message||'')); return; }
   loadReports();
 });
+/* ---- 회원별 활동 (13_admin_members.sql의 admin_members) ----
+   닉네임은 사용자가 정한 글이라 반드시 esc()로 넣어요. */
+const MB_FEAT={habit_read:"오늘 읽었어요",review_card_open:'결산 카드',review_card_share:'결산 공유',path_climb:'독서 길'};
+const MB_PROV={google:'Google',apple:'Apple',email:'이메일'};
+let mbList=[];
+const ago=s=>{ if(!s) return '–'; const t=new Date(); t.setHours(12,0,0,0); const n=Math.round((t-new Date(s+'T12:00:00'))/864e5); return n<=0?'오늘':n===1?'어제':n<30?n+'일 전':md(s); };
+async function loadMembers(){
+  const box=$('members');
+  const { data, error } = await sb.rpc('admin_members');
+  if(error){
+    box.innerHTML = /admin_members|PGRST202|does not exist|schema cache/i.test(error.message||'')
+      ? '<div class="empty">13_admin_members.sql을 실행하면 여기에 보여요.</div>'
+      : '<div class="empty">회원 목록을 불러오지 못했어요.<br><small>'+esc(error.message)+'</small></div>';
+    $('mbCount').textContent=''; return;
+  }
+  mbList=data||[]; renderMembers();
+}
+function renderMembers(){
+  const box=$('members'); const q=($('mbQ').value||'').trim().toLowerCase();
+  const L=q? mbList.filter(m=>(m.nick||'').toLowerCase().includes(q)) : mbList;
+  $('mbCount').textContent=`· ${q?L.length+' / ':''}${mbList.length}명`;
+  if(!L.length){ box.innerHTML='<div class="empty">'+(q?'찾는 닉네임이 없어요':'아직 회원이 없어요')+'</div>'; return; }
+  box.innerHTML=`<table><thead><tr><th>닉네임</th><th>가입</th><th>마지막 활동</th><th>30일 중 기록한 날</th><th>책</th><th>구절 사진</th><th>아이디어</th><th style="text-align:left">최근 30일 쓴 기능</th><th>로그인</th></tr></thead><tbody>${
+    L.map(m=>{
+      const cold=!m.last_seen || (Date.now()-new Date(m.last_seen+'T12:00:00'))>30*864e5;
+      const feats=(m.feats||[]).map(f=>MB_FEAT[f]||esc(f)).join(', ')||'–';
+      return `<tr class="${cold?'cold':''}"><td class="nick">${m.nick?esc(m.nick):'(닉네임 없음)'}<small>${esc(m.uid)}</small></td><td>${m.joined?md(m.joined):'–'}</td><td>${ago(m.last_seen)}</td><td>${fmt(m.days30)}일</td><td>${fmt(m.books)}</td><td>${fmt(m.quotes)}</td><td>${fmt(m.ideas)}</td><td class="feats">${feats}</td><td>${MB_PROV[m.provider]||esc(m.provider||'–')}</td></tr>`;
+    }).join('')}</tbody></table>`;
+}
+$('mbQ').addEventListener('input',renderMembers);
 $('reload').onclick=load;
 load();
 </script>

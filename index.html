@@ -5384,9 +5384,9 @@ function openDetail(id){
     const q=encodeURIComponent(mainTitle);
     const btns=[];
     // 알라딘 제휴 링크(TTB 코드 포함)가 저장돼 있으면 그 책 상품 페이지로 바로 — 수수료 적립 대상
-    if(b.buyLink) btns.push(`<a class="buy-btn" href="${esc(b.buyLink)}" target="_blank" rel="noopener sponsored">알라딘에서 구매 ↗</a>`);
+    if(/^https:\/\//i.test(String(b.buyLink||'').trim())) btns.push(`<a class="buy-btn" href="${esc(String(b.buyLink).trim())}" target="_blank" rel="noopener sponsored">알라딘에서 구매 ↗</a>`);
     AFFILIATE_CONFIG.stores.forEach(s=>{
-      if(b.buyLink && s.name==='알라딘') return; // 직접 링크가 있으면 일반 검색 링크는 중복이라 생략
+      if(/^https:\/\//i.test(String(b.buyLink||'').trim()) && s.name==='알라딘') return; // 직접 링크가 있으면 일반 검색 링크는 중복이라 생략
       btns.push(`<a class="buy-btn" href="${s.url.replace('{q}',q)}" target="_blank" rel="noopener sponsored">${esc(s.name)} ↗</a>`);
     });
     if(btns.length) sec.push(`<div class="d-sec"><h4>구매 링크</h4><div class="buy-btns">${btns.join('')}</div>${AFFILIATE_CONFIG.disclosure?`<p class="buy-disc">${esc(AFFILIATE_CONFIG.disclosure)}</p>`:''}</div>`);

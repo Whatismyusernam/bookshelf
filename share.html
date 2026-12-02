@@ -196,7 +196,8 @@ async function main(){
 
   // 구매 링크: 제휴 링크가 있으면 그 책 페이지로, 없으면 알라딘 검색으로 (부제 뗀 핵심 제목만)
   const mainTitle=((p.title||'').split(/\s+[-–—:|]\s+|\s*\(/)[0]||p.title||'').trim();
-  const buyUrl=p.buyLink||('https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord='+encodeURIComponent(mainTitle));
+  const safeBuy=/^https:\/\//i.test(String(p.buyLink||'').trim())?String(p.buyLink).trim():'';  // https 주소만 링크로 허용(javascript: 등 차단)
+  const buyUrl=safeBuy||('https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord='+encodeURIComponent(mainTitle));
   sec.push(`<div class="buy">
     <div class="buy-lead">이 책의 전체 내용이 궁금하다면</div>
     <a class="buy-btn" href="${esc(buyUrl)}" target="_blank" rel="noopener sponsored">알라딘에서 보기 ↗</a>

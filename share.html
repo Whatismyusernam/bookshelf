@@ -157,7 +157,8 @@ async function main(){
   let row=null;
   try{
     const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-    const { data, error }=await sb.from('shares').select('payload,created_at').eq('id',id).maybeSingle();
+    // 링크의 id로 카드 하나만 받아 옴(표 전체 조회는 막혀 있음)
+    const { data, error }=await sb.rpc('share_get',{ p_id:id });
     if(error) throw error;
     row=data;
   }catch(e){ hide('loading'); show('notfound'); return; }

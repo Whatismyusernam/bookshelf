@@ -102,7 +102,7 @@
     <section class="tiles" id="tiles"></section>
     <div class="grid2">
       <div class="card"><h2>주별 기록한 사람</h2><div class="sub">책 등록·구절·아이디어·'오늘 읽었어요' 중 하나라도 남긴 사람</div><div class="chart" id="cRecorders"></div></div>
-      <div class="card"><h2>그중 주 2일 이상 기록한 비율</h2><div class="sub">습관 기능의 핵심 지표 · 기능 시작 11/17</div><div class="chart" id="cRec2"></div></div>
+      <div class="card"><h2>그중 주 2일 이상 기록한 사람</h2><div class="sub">습관 기능의 핵심 지표 · 기능 시작 11/17</div><div class="chart" id="cRec2"></div></div>
       <div class="card"><h2>일별 방문자</h2><div class="sub">브라우저 기준(같은 사람도 기기가 다르면 따로 셈) · 11/9부터 기록</div><div class="chart" id="cVisitors"></div></div>
       <div class="card"><h2>일별 1인당 이용 시간</h2><div class="sub">화면을 보고 있던 시간(분) · 11/17부터 기록</div><div class="chart" id="cUsage"></div></div>
       <div class="card"><h2>주별 가입</h2><div class="sub">새로 가입한 계정 수</div><div class="chart" id="cSignups"></div></div>
@@ -118,7 +118,7 @@
       <div id="rpList"><div class="empty">불러오는 중…</div></div>
     </div>
     <div class="card" style="margin-top:12px"><h2>주별 표</h2><div class="sub">차트의 숫자를 표로</div><div class="tablewrap" id="weekTable"></div></div>
-    <p class="note">운영자 본인 계정은 모든 숫자에서 빠져 있어요. '회원별 활동' 표는 닉네임과 활동 숫자만 보여 주고, 이메일·책 제목·메모 같은 내용은 보여 주지 않아요.</p>
+    <p class="note"><span id="myDev">운영자 본인 계정은 모든 숫자에서 빠져 있어요.</span> '회원별 활동' 표는 닉네임과 활동 숫자만 보여 주고, 이메일·책 제목·메모 같은 내용은 보여 주지 않아요.</p>
   </main>
 </div>
 <script>
@@ -144,6 +144,7 @@ async function load(){
   }
   $('gate').classList.add('hide'); $('main').classList.remove('hide');
   render(data);
+  $('myDev').textContent = data.my_devices!=null ? `운영자 본인 계정과, 그 계정으로 로그인한 적 있는 기기 ${data.my_devices}대(로그인 전 기록 포함)는 모든 숫자에서 빠져 있어요.` : '운영자 본인 계정은 모든 숫자에서 빠져 있어요.';
   loadMembers();
   loadReports();
   const t=new Date(data.generated_at); $('when').textContent=`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')} 기준`;
@@ -158,7 +159,7 @@ function render(D){
   const tiles=[
     ['전체 가입자', fmt(D.totals.users), '명', `이번 주 새로 ${fmt(cur.signups)}명`],
     ['이번 주 기록한 사람', fmt(cur.recorders), '명', delta(cur.recorders, prev.recorders,'명')],
-    ['주 2일 이상 비율', pct(cur)===null?'–':pct(cur), pct(cur)===null?'':'%', delta(pct(cur), pct(prev),'%p')],
+    ['주 2일 이상 기록', fmt(cur.rec2||0), '명', cur.recorders? `이번 주 기록한 ${fmt(cur.recorders)}명 중 · ${delta(cur.rec2||0, prev.rec2||0,'명')||''}` : '이번 주 기록한 사람 없음'],
     ['이번 주 방문자', fmt(cur.visitors), '명', delta(cur.visitors, prev.visitors,'명')],
     ['1인당 주간 이용 시간', usageMin(cur)===null?'–':usageMin(cur), usageMin(cur)===null?'':'분', usageMin(cur)===null?'11/17부터 기록':delta(usageMin(cur), usageMin(prev),'분')],
     ['쌓인 기록', fmt(D.totals.books), '권', `구절 사진 ${fmt(D.totals.quotes)} · 아이디어 ${fmt(D.totals.ideas)}`],
@@ -167,7 +168,7 @@ function render(D){
 
   const wkLabel=w=>md(w.wk)+' 주';
   barChart($('cRecorders'), W.map(w=>({x:md(w.wk), v:w.recorders, tip:`<b>${wkLabel(w)}</b> · ${fmt(w.recorders)}명`})), {unit:'명'});
-  barChart($('cRec2'), W.map(w=>({x:md(w.wk), v:pct(w), tip:`<b>${wkLabel(w)}</b> · ${pct(w)===null?'기록 없음':pct(w)+'% ('+w.rec2+'/'+w.recorders+'명)'}`})), {unit:'%', max:100});
+  barChart($('cRec2'), W.map(w=>({x:md(w.wk), v:w.rec2||0, tip:`<b>${wkLabel(w)}</b> · ${w.recorders?`기록한 ${fmt(w.recorders)}명 중 ${fmt(w.rec2||0)}명`:'기록 없음'}`})), {unit:'명'});
   const vis=Dl.filter(d=>d.visitors>0);
   lineChart($('cVisitors'), vis.length? Dl.slice(Dl.findIndex(d=>d.visitors>0)).map(d=>({x:md(d.d), v:d.visitors, tip:`<b>${md(d.d)}</b> · ${fmt(d.visitors)}명`})) : [], {unit:'명', empty:'아직 방문 기록이 없어요'});
   const us=Dl.filter(d=>d.usage_users>0);

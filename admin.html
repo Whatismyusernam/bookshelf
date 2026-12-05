@@ -78,6 +78,23 @@
   .mb-tools .rp-meta{white-space:nowrap}
   #members td.nick{font-weight:600}
   #members td.nick small{font-weight:400;color:var(--muted);margin-left:4px}
+  #members td.nick button{all:unset;cursor:pointer;color:var(--seal);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--seal-soft)}
+  #members tr.open td{background:var(--bg)}
+  #members td.detail{text-align:left;white-space:normal;background:var(--bg);padding:10px 10px 14px}
+  .cal-sum{font-size:12.5px;color:var(--soft);margin-bottom:8px}
+  .cal-sum b{color:var(--ink)}
+  .cal{display:grid;grid-template-columns:repeat(7,minmax(0,38px));gap:4px}
+  .cal .h{font-size:10.5px;color:var(--muted);text-align:center}
+  .cal button{all:unset;box-sizing:border-box;height:34px;border-radius:7px;border:1px solid var(--line);background:var(--surface);font-size:10.5px;color:var(--muted);text-align:center;cursor:pointer;line-height:1.2;padding-top:3px}
+  .cal button.open{background:var(--seal-soft);color:var(--ink);border-color:var(--seal-soft)}
+  .cal button.rec{background:var(--seal);color:#fff;border-color:var(--seal)}
+  .cal button.sel{outline:2px solid var(--ink);outline-offset:1px}
+  .cal button i{display:block;font-style:normal;font-size:9.5px;opacity:.85}
+  .cal-legend{display:flex;gap:12px;font-size:11.5px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+  .cal-legend span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid var(--line)}
+  .cal-legend .l-rec::before{background:var(--seal);border-color:var(--seal)}
+  .cal-legend .l-open::before{background:var(--seal-soft);border-color:var(--seal-soft)}
+  .cal-day{font-size:12.5px;margin-top:8px;color:var(--ink);min-height:18px}
   #members td.feats{text-align:left;white-space:normal;min-width:140px;color:var(--soft)}
   #members tr.cold td{color:var(--muted)}
   .sec-title{font-family:var(--serif);font-size:16px;margin:26px 2px 0}
@@ -338,10 +355,62 @@ function renderMembers(){
     L.map(m=>{
       const cold=!m.last_seen || (Date.now()-new Date(m.last_seen+'T12:00:00'))>30*864e5;
       const feats=(m.feats||[]).map(f=>MB_FEAT[f]||esc(f)).join(', ')||'–';
-      return `<tr class="${cold?'cold':''}"><td class="nick">${m.nick?esc(m.nick):'(닉네임 없음)'}<small>${esc(m.uid)}</small></td><td>${m.joined?md(m.joined):'–'}</td><td>${ago(m.last_seen)}</td><td>${fmt(m.days30)}일</td><td>${fmt(m.books)}</td><td>${fmt(m.quotes)}</td><td>${fmt(m.ideas)}</td><td class="feats">${feats}</td><td>${MB_PROV[m.provider]||esc(m.provider||'–')}</td></tr>`;
+      return `<tr class="${cold?'cold':''}"><td class="nick"><button type="button" data-uid="${esc(m.uid)}">${m.nick?esc(m.nick):'(닉네임 없음)'}</button><small>${esc(m.uid)}</small></td><td>${m.joined?md(m.joined):'–'}</td><td>${ago(m.last_seen)}</td><td>${fmt(m.days30)}일</td><td>${fmt(m.books)}</td><td>${fmt(m.quotes)}</td><td>${fmt(m.ideas)}</td><td class="feats">${feats}</td><td>${MB_PROV[m.provider]||esc(m.provider||'–')}</td></tr>`;
     }).join('')}</tbody></table>`;
 }
 $('mbQ').addEventListener('input',renderMembers);
+
+/* ---- 회원 한 명 눌러 보기: 최근 30일 달력 (15_admin_member_days.sql) ----
+   날짜별 '몇 개'만 받아요. 책 제목·메모 같은 내용은 받지 않아요. */
+const mbDays={};
+const MB_FEAT_S={habit_read:'오늘 읽었어요',review_card_open:'결산 카드 열기',review_card_share:'결산 카드 공유',path_climb:'독서 길 오르기'};
+const dayRec=x=>(x.books+x.quotes+x.ideas+x.read)>0;
+function dayText(x){
+  const a=[];
+  if(x.books) a.push(`책 ${x.books}권 등록`); if(x.quotes) a.push(`구절 사진 ${x.quotes}`); if(x.ideas) a.push(`아이디어 ${x.ideas}`);
+  if(x.read) a.push("'오늘 읽었어요'");
+  (x.feats||[]).forEach(f=>{ if(f!=='habit_read') a.push(MB_FEAT_S[f]||esc(f)); });
+  if(x.opens) a.push(`앱 ${x.opens}번 열기`); if(x.sec) a.push(`${Math.max(1,Math.round(x.sec/60))}분 이용`);
+  return a.length? a.join(' · ') : '활동 없음';
+}
+function renderCal(uid, td){
+  const D=mbDays[uid];
+  if(D==='loading'){ td.innerHTML='<div class="empty" style="padding:14px 0">불러오는 중…</div>'; return; }
+  if(D && D.error){ td.innerHTML=`<div class="empty" style="padding:14px 0">${D.error}</div>`; return; }
+  const days=D||[];
+  const openDays=days.filter(x=>x.opens||x.sec||dayRec(x)).length, recDays=days.filter(dayRec).length;
+  const mins=Math.round(days.reduce((s,x)=>s+(x.sec||0),0)/60);
+  const first=new Date(days[0].d+'T12:00:00'); const lead=(first.getDay()+6)%7;  // 월요일 시작
+  const cells=Array(lead).fill('<span></span>').concat(days.map((x,i)=>{
+    const dt0=new Date(x.d+'T12:00:00'); const cls=dayRec(x)?'rec':((x.opens||x.sec)?'open':'');
+    const n=x.books+x.quotes+x.ideas+x.read;
+    return `<button type="button" class="${cls}" data-i="${i}" title="${md(x.d)} · ${dayText(x).replace(/"/g,'&quot;')}">${dt0.getDate()}${n?`<i>${n}</i>`:''}</button>`;
+  }));
+  td.innerHTML=`<div class="cal-sum">최근 30일 · 들어온 날 <b>${openDays}일</b> · 기록한 날 <b>${recDays}일</b>${mins?` · 이용 <b>${mins}분</b>`:''}</div>
+    <div class="cal">${['월','화','수','목','금','토','일'].map(h=>`<div class="h">${h}</div>`).join('')}${cells.join('')}</div>
+    <div class="cal-legend"><span class="l-rec">기록한 날(숫자=기록 수)</span><span class="l-open">들어오기만 한 날</span><span>활동 없음</span></div>
+    <div class="cal-day">날짜를 누르면 그날 한 일이 보여요</div>`;
+}
+$('members').addEventListener('click',async e=>{
+  const c=e.target.closest('.cal button[data-i]');
+  if(c){ const td=c.closest('td'); const uid=td.dataset.uid; const x=(mbDays[uid]||[])[+c.dataset.i]; if(!x) return;
+    td.querySelectorAll('.cal button.sel').forEach(b=>b.classList.remove('sel')); c.classList.add('sel');
+    td.querySelector('.cal-day').innerHTML=`<b>${md(x.d)}</b> · ${dayText(x)}`; return; }
+  const b=e.target.closest('td.nick button[data-uid]'); if(!b) return;
+  const tr=b.closest('tr'); const uid=b.dataset.uid;
+  const next=tr.nextElementSibling;
+  if(next && next.classList.contains('det')){ next.remove(); tr.classList.remove('open'); return; }
+  tr.classList.add('open');
+  const dr=document.createElement('tr'); dr.className='det';
+  dr.innerHTML=`<td class="detail" colspan="${tr.children.length}" data-uid="${esc(uid)}"></td>`;
+  tr.after(dr); const td=dr.firstElementChild;
+  if(!mbDays[uid] || mbDays[uid].error){
+    mbDays[uid]='loading'; renderCal(uid,td);
+    const { data, error } = await sb.rpc('admin_member_days',{p_uid:uid});
+    mbDays[uid] = error ? { error: /admin_member_days|PGRST202|does not exist|schema cache/i.test(error.message||'') ? '15_admin_member_days.sql을 실행하면 여기에 보여요.' : '불러오지 못했어요: '+esc(error.message) } : (data||[]);
+  }
+  if(td.isConnected) renderCal(uid,td);
+});
 
 /* ---- 확인할 일: 회원 목록 + 처리 대기 신고 수로 만들어요 (새 SQL 없음) ---- */
 async function countOpenReports(){

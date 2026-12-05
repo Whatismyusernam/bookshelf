@@ -101,6 +101,7 @@
   .todo .item{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}
   .todo .item:first-child{border-top:0}
   .todo .ic{width:22px;text-align:center;flex:none}
+  .todo .t{flex:1;min-width:0}
   .todo .t b{font-weight:700}
   .todo .who{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
   .todo .who button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:2px 9px;font-size:12px}
@@ -108,6 +109,22 @@
   .todo .who small{color:var(--muted);margin-left:3px}
   .todo .go{margin-left:auto;flex:none}
   .todo .clear{font-size:13.5px;color:var(--up);padding:6px 0}
+  @media (max-width:640px){
+    .wrap{padding:16px 12px 48px}
+    .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .tile .v{font-size:24px}
+    #members table, #members tbody, #members tr, #members td{display:block;width:100%}
+    #members thead{display:none}
+    #members tr{border-bottom:1px solid var(--line);padding:8px 0}
+    #members td{border:0;padding:2px 0;text-align:left;display:flex;justify-content:space-between;gap:10px;white-space:normal}
+    #members td::before{content:attr(data-label);color:var(--muted);font-size:11.5px;flex:none}
+    #members td.nick{font-size:14px;padding-bottom:4px}
+    #members td.nick::before, #members td.detail::before{content:none}
+    #members td.feats{min-width:0;text-align:right}
+    #members td.detail{display:block;border-radius:10px;padding:10px}
+    #members tr.det{padding:0 0 8px;border-bottom:1px solid var(--line)}
+    .cal{grid-template-columns:repeat(7,minmax(0,1fr))}
+  }
   .hide{display:none!important}
 </style>
 </head>
@@ -137,6 +154,7 @@
       <div class="rp-filter" id="rpFilter"><button class="btn on" data-st="open">처리 대기</button><button class="btn" data-st="done">처리함</button><button class="btn" data-st="dismissed">문제없음</button><button class="btn" data-st="all">전체</button></div>
       <div id="rpList"><div class="empty">불러오는 중…</div></div>
     </div>
+    <div class="card" style="margin-top:12px" id="aiCard"><h2>AI 요약 사용량</h2><div class="sub" id="aiSub">한 사람당 하루 10회까지 · 운영자 본인 제외</div><div id="aiBody"><div class="empty">불러오는 중…</div></div></div>
     <h2 class="sec-title">추이</h2>
     <div class="grid2" style="margin-top:12px">
       <div class="card"><h2>주별 기록한 사람</h2><div class="sub">책 등록·구절·아이디어·'오늘 읽었어요' 중 하나라도 남긴 사람</div><div class="chart" id="cRecorders"></div></div>
@@ -175,10 +193,11 @@ async function load(){
   $('gate').classList.add('hide'); $('main').classList.remove('hide');
   render(data);
   $('myDev').textContent = data.my_devices!=null ? `운영자 본인 계정과, 그 계정으로 로그인한 적 있는 기기 ${data.my_devices}대(로그인 전 기록 포함)는 모든 숫자에서 빠져 있어요.` : '운영자 본인 계정은 모든 숫자에서 빠져 있어요.';
-  rpOpen=null; mbList=null;
+  rpOpen=null; mbList=null; aiData=null;
   loadMembers();
   loadReports();
   countOpenReports();
+  loadAi();
   const t=new Date(data.generated_at); $('when').textContent=`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')} 기준`;
 }
 
@@ -332,7 +351,7 @@ $('rpList').addEventListener('click',async e=>{
    닉네임은 사용자가 정한 글이라 반드시 esc()로 넣어요. */
 const MB_FEAT={habit_read:"오늘 읽었어요",review_card_open:'결산 카드',review_card_share:'결산 공유',path_climb:'독서 길'};
 const MB_PROV={google:'Google',apple:'Apple',email:'이메일'};
-let mbList=null, rpOpen=null;
+let mbList=null, rpOpen=null, aiData=null;
 const ago=s=>{ if(!s) return '–'; const t=new Date(); t.setHours(12,0,0,0); const n=Math.round((t-new Date(s+'T12:00:00'))/864e5); return n<=0?'오늘':n===1?'어제':n<30?n+'일 전':md(s); };
 async function loadMembers(){
   const box=$('members');
@@ -355,10 +374,33 @@ function renderMembers(){
     L.map(m=>{
       const cold=!m.last_seen || (Date.now()-new Date(m.last_seen+'T12:00:00'))>30*864e5;
       const feats=(m.feats||[]).map(f=>MB_FEAT[f]||esc(f)).join(', ')||'–';
-      return `<tr class="${cold?'cold':''}"><td class="nick"><button type="button" data-uid="${esc(m.uid)}">${m.nick?esc(m.nick):'(닉네임 없음)'}</button><small>${esc(m.uid)}</small></td><td>${m.joined?md(m.joined):'–'}</td><td>${ago(m.last_seen)}</td><td>${fmt(m.days30)}일</td><td>${fmt(m.books)}</td><td>${fmt(m.quotes)}</td><td>${fmt(m.ideas)}</td><td class="feats">${feats}</td><td>${MB_PROV[m.provider]||esc(m.provider||'–')}</td></tr>`;
+      return `<tr class="${cold?'cold':''}"><td class="nick"><button type="button" data-uid="${esc(m.uid)}">${m.nick?esc(m.nick):'(닉네임 없음)'}</button><small>${esc(m.uid)}</small></td><td data-label="가입">${m.joined?md(m.joined):'–'}</td><td data-label="마지막 활동">${ago(m.last_seen)}</td><td data-label="30일 중 기록한 날">${fmt(m.days30)}일</td><td data-label="책">${fmt(m.books)}</td><td data-label="구절 사진">${fmt(m.quotes)}</td><td data-label="아이디어">${fmt(m.ideas)}</td><td class="feats" data-label="최근 30일 쓴 기능">${feats}</td><td data-label="로그인">${MB_PROV[m.provider]||esc(m.provider||'–')}</td></tr>`;
     }).join('')}</tbody></table>`;
 }
 $('mbQ').addEventListener('input',renderMembers);
+
+/* ---- AI 요약 사용량 (16_admin_ai_usage.sql) ---- */
+async function loadAi(){
+  const box=$('aiBody');
+  const { data, error } = await sb.rpc('admin_ai_usage');
+  if(error){
+    box.innerHTML = /admin_ai_usage|PGRST202|does not exist|schema cache/i.test(error.message||'')
+      ? '<div class="empty">16_admin_ai_usage.sql을 실행하면 여기에 보여요.</div>'
+      : '<div class="empty">불러오지 못했어요.<br><small>'+esc(error.message)+'</small></div>';
+    return;
+  }
+  aiData=data||{}; const A=aiData;
+  $('aiSub').textContent=`한 사람당 하루 ${A.limit}회까지 · 운영자 본인 제외 · 최근 14일`;
+  const top=(A.top||[]).map(t=>`<tr><td>${t.nick?esc(t.nick):'(닉네임 없음)'} <small style="color:var(--muted)">${esc(t.uid)}</small></td><td>${fmt(t.n)}회</td><td>${t.n>=A.limit?'<b style="color:var(--down)">한도 다 씀</b>':`남은 ${A.limit-t.n}회`}</td></tr>`).join('');
+  box.innerHTML=`<div class="tiles" style="margin-bottom:8px">
+      <div class="tile"><div class="k">오늘</div><div class="v">${fmt(A.today_n)}<small>회</small></div><div class="d">${fmt(A.today_users)}명이 사용</div></div>
+      <div class="tile"><div class="k">최근 7일</div><div class="v">${fmt(A.week_n)}<small>회</small></div><div class="d">&nbsp;</div></div>
+    </div>
+    <div class="chart" id="cAi"></div>
+    <div class="tablewrap" style="margin-top:8px">${top?`<table class="plain"><thead><tr><th>오늘 쓴 사람</th><th>횟수</th><th>한도</th></tr></thead><tbody>${top}</tbody></table>`:'<div class="empty" style="padding:12px 0">오늘은 아직 쓴 사람이 없어요</div>'}</div>`;
+  barChart($('cAi'), (A.daily||[]).map(x=>({x:md(x.d), v:x.n, tip:`<b>${md(x.d)}</b> · ${fmt(x.n)}회 · ${fmt(x.users)}명`})), {unit:'회'});
+  renderTodo();
+}
 
 /* ---- 회원 한 명 눌러 보기: 최근 30일 달력 (15_admin_member_days.sql) ----
    날짜별 '몇 개'만 받아요. 책 제목·메모 같은 내용은 받지 않아요. */
@@ -425,6 +467,7 @@ function renderTodo(){
   const chips=(L,extra)=>{ const show=L.slice(0,6); return `<div class="who">${show.map(m=>`<button type="button" data-find="${esc(m.nick||m.uid)}">${m.nick?esc(m.nick):'(닉네임 없음)'}${extra?`<small>${extra(m)}</small>`:''}</button>`).join('')}${L.length>show.length?`<small>외 ${L.length-show.length}명</small>`:''}</div>`; };
   if(rpOpen>0) items.push(`<div class="item"><span class="ic">🚩</span><div class="t">처리 대기 신고 <b>${rpOpen}건</b> · 24시간 안에 확인하기로 약속했어요</div><button class="btn go" data-jump="rpCard">보기</button></div>`);
   else if(rpOpen===-1) items.push(`<div class="item"><span class="ic">⚠️</span><div class="t">신고 목록을 불러오지 못했어요 · 아래 신고 칸을 확인해 주세요</div></div>`);
+  if(aiData && aiData.top){ const hit=aiData.top.filter(t=>t.n>=aiData.limit); if(hit.length) items.push(`<div class="item"><span class="ic">⚡</span><div class="t">오늘 AI 요약 한도(${aiData.limit}회)를 다 쓴 회원 <b>${hit.length}명</b> · 많이 쓰는지 한번 봐 두세요${chips(hit)}</div><button class="btn go" data-jump="aiCard">보기</button></div>`); }
   const fresh=mbList.filter(m=>{ const d=daysSince(m.joined); return d!==null && d<=7; });
   if(fresh.length) items.push(`<div class="item"><span class="ic">🌱</span><div class="t">최근 7일 새 가입 <b>${fresh.length}명</b>${chips(fresh,m=>ago(m.joined))}</div></div>`);
   const noBook=mbList.filter(m=>{ const d=daysSince(m.joined); return d!==null && d>=3 && !(m.books>0); });

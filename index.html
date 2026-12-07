@@ -350,6 +350,26 @@ if(window.OB_IS_APP){
   .qrow input{flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);outline:none}
   .qnote{font-size:11.5px;color:var(--muted);margin-top:8px}
   .qnote.err{color:var(--seal)}
+  /* 새 책 추가: '제목만 입력하면 끝' 화면(검색이 주인공). 책을 고르거나 '직접 입력'을 누르면 전체 폼이 열려요 */
+  .q-hero,.q-manual{display:none}
+  .modal.pick .modal-body > :not(.qbox){display:none}
+  .modal.pick #saveBtn{display:none}
+  .modal.pick .qbox{background:transparent;border:0;padding:6px 0 0;margin:0}
+  .modal.pick .qbox .qh{display:none}
+  .modal.pick .q-hero{display:block;margin-bottom:14px}
+  .q-hero .t{font-family:var(--serif);font-size:21px;font-weight:700;line-height:1.35;color:var(--ink)}
+  .q-hero .s{font-size:13px;color:var(--muted);margin-top:5px}
+  .modal.pick .qrow input{font-size:17px;padding:14px 15px;border-radius:12px;border-color:var(--seal-soft);box-shadow:0 0 0 3px rgba(30,77,140,.07)}
+  .modal.pick .qrow{flex-wrap:wrap}
+  .modal.pick .qrow input{flex:1 1 100%;min-width:0}
+  .modal.pick #qBtn{display:none}            /* 치면 알아서 찾아요(엔터도 돼요) */
+  .ob-app .modal.pick #qScan{order:1;margin-top:2px}   /* 새 책 추가에선 제목 칸이 먼저, 바코드는 그 아래 */
+  .modal.pick .qrow .btn{padding:12px 15px;flex:1 1 100%;justify-content:center}
+  .modal.pick .lk-results{max-height:none;overflow:visible;gap:8px}
+  .modal.pick .lk-item{padding:10px}
+  .modal.pick .lk-cover{width:46px;height:66px}
+  .modal.pick .lk-t{font-size:15.5px;white-space:normal}
+  .modal.pick .q-manual{display:block;margin:18px auto 4px;background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
   .lk-results{margin-top:12px;display:flex;flex-direction:column;gap:7px;max-height:260px;overflow-y:auto}
   .lk-item{display:flex;gap:11px;align-items:center;text-align:left;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);transition:.13s;width:100%}
   .lk-item:hover{border-color:var(--c-mgmt);background:var(--surface)}
@@ -2068,6 +2088,7 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
     </div>
     <div class="modal-body">
       <div class="qbox">
+        <div class="q-hero"><div class="t">어떤 책인가요?</div><div class="s">제목만 입력하면 표지·저자·출판사는 알아서 채워 드려요</div></div>
         <div class="qh"><span class="b">검색</span> 제목 또는 ISBN으로 정보 가져오기</div>
         <div class="qrow">
           <input id="qInput" type="text" placeholder="예) 데미안  ·  9788954682152">
@@ -2076,6 +2097,7 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
         </div>
         <div class="qnote" id="qNote">표지·저자·출판사·출간연도를 자동으로 채웁니다. 인터넷 연결 필요.</div>
         <div class="lk-results" id="lkResults"></div>
+        <button type="button" class="q-manual" id="qManual">찾는 책이 없나요? 직접 입력할게요</button>
       </div>
 
       <div class="ai-box">
@@ -2990,9 +3012,11 @@ async function googleLookup(raw, isIsbn, digits){
     };
   }).filter(x=>x.title);
 }
-async function lookup(){
+let lkSeq=0;
+async function lookup(auto){
   const raw=document.getElementById('qInput').value.trim();
-  if(!raw){ setQNote('제목이나 ISBN을 입력하세요.',true); return; }
+  if(!raw){ if(auto!==true) setQNote('제목이나 ISBN을 입력하세요.',true); return; }
+  const seq=++lkSeq;
   const digits=raw.replace(/[^0-9Xx]/g,'');
   const isIsbn=(digits.length===10||digits.length===13);
   const btn=document.getElementById('qBtn'); btn.disabled=true; btn.textContent='검색 중…';
@@ -3003,12 +3027,13 @@ async function lookup(){
     try{ items=await aladinLookup(raw, isIsbn, digits); }        // 알라딘 우선(국내 도서 정확)
     catch(e){ console.warn('aladin 실패 → 구글북스로 보조', e); }
     if(!items.length) items=await googleLookup(raw, isIsbn, digits);   // 없으면 구글북스 보조
+    if(seq!==lkSeq) return;                                       // 그새 더 새로 친 글자로 검색이 시작됐어요
     lkResults=items;
     if(items.length===0){ setQNote('검색 결과가 없습니다. 제목 철자나 ISBN을 확인하세요.',true); }
     else { setQNote(`${items.length}건 — 맞는 책을 선택하세요.`,false); renderLkResults(); }
   }catch(e){
-    setQNote('검색에 실패했습니다. 인터넷 연결을 확인하거나 직접 입력하세요.',true);
-  }finally{ btn.disabled=false; btn.textContent='가져오기'; }
+    if(seq===lkSeq) setQNote('검색에 실패했습니다. 인터넷 연결을 확인하거나 직접 입력하세요.',true);
+  }finally{ if(seq===lkSeq){ btn.disabled=false; btn.textContent='가져오기'; } }
 }
 function setQNote(t,err){ const n=document.getElementById('qNote'); n.textContent=t; n.classList.toggle('err',!!err); }
 function renderLkResults(){
@@ -3032,6 +3057,12 @@ function applyResult(i){
   updateCvThumb();
   document.getElementById('lkResults').innerHTML='';
   setQNote('적용했습니다. 나머지 항목을 채워 저장하세요.',false);
+  const m=document.querySelector('#editOverlay .modal');
+  if(m && m.classList.contains('pick')){
+    m.classList.remove('pick');
+    setQNote('제목·저자·표지를 채웠어요. 상태와 별점만 고르고 저장하세요.',false);
+    setTimeout(()=>{ try{ document.getElementById('fStatus').closest('.row').scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){} },60);
+  }
 }
 
 /* ---------- chips / cloud / stats ---------- */
@@ -5712,7 +5743,10 @@ function openEdit(id){
   state.editBuyLink=b?.buyLink||'';  // 기존 책의 알라딘 제휴 링크
   state.rate=b?.rate||0; renderRateEdit(); updateCvThumb();
   state.photos=(b?.quoteShots||[]).map(s=>({id:s.id||uid(),img:s.img,text:s.text||'',path:s.path||''})); renderPhotoGrid();
+  const em=document.querySelector('#editOverlay .modal'); if(em) em.classList.toggle('pick', !id);
+  setQNote(id?'표지·저자·출판사·출간연도를 자동으로 채웁니다. 인터넷 연결 필요.':'예) 데미안 · 사피엔스 · 책 뒤표지의 ISBN 숫자도 돼요',false);
   open('editOverlay');
+  if(!id) setTimeout(()=>{ try{ document.getElementById('qInput').focus(); }catch(e){} },250);
 }
 function collectForm(){
   return {
@@ -6350,7 +6384,25 @@ document.getElementById('qScan').onclick=async function(){
     setQNote('바코드를 읽지 못했어요. 설정에서 카메라 권한을 확인하거나 제목으로 검색해 주세요.',true);
   }finally{ btn.disabled=false; }
 };
-document.getElementById('qInput').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); lookup(); } });
+document.getElementById('qInput').addEventListener('keydown',e=>{ if(e.key==='Enter' && !e.isComposing){ e.preventDefault(); clearTimeout(qTypeT); lookup(); } });
+/* 글자를 치면 잠깐 멈췄을 때 알아서 검색해요(제목 2자 이상, 숫자는 ISBN 10·13자리가 다 찼을 때만) */
+let qTypeT=null;
+document.getElementById('qInput').addEventListener('input',()=>{
+  clearTimeout(qTypeT);
+  const v=document.getElementById('qInput').value.trim();
+  const digits=v.replace(/[^0-9Xx]/g,'');
+  const onlyNum=/^[0-9Xx\s-]+$/.test(v);
+  if(onlyNum ? !(digits.length===10||digits.length===13) : v.length<2) return;
+  qTypeT=setTimeout(()=>lookup(true),500);
+});
+document.getElementById('qManual').onclick=()=>{
+  const m=document.querySelector('#editOverlay .modal'); if(m) m.classList.remove('pick');
+  const v=document.getElementById('qInput').value.trim(), t=document.getElementById('fTitle');
+  if(v && !t.value && !/^[0-9Xx\s-]+$/.test(v)) t.value=v;
+  document.getElementById('lkResults').innerHTML='';
+  setQNote('표지·저자·출판사·출간연도를 자동으로 채웁니다. 인터넷 연결 필요.',false);
+  setTimeout(()=>{ try{ t.focus(); t.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){} },60);
+};
 document.getElementById('fCover').addEventListener('input',updateCvThumb);
 document.getElementById('addPhotoBtn').onclick=()=>document.getElementById('photoInput').click();
 document.getElementById('photoInput').onchange=e=>{ addPhotos(e.target.files); e.target.value=''; };

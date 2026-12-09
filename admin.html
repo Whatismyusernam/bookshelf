@@ -195,6 +195,7 @@ async function load(){
   $('myDev').textContent = data.my_devices!=null ? `운영자 본인 계정과, 그 계정으로 로그인한 적 있는 기기 ${data.my_devices}대(로그인 전 기록 포함)는 모든 숫자에서 빠져 있어요.` : '운영자 본인 계정은 모든 숫자에서 빠져 있어요.';
   rpOpen=null; mbList=null; aiData=null;
   loadMembers();
+  loadLocalUsage();
   loadReports();
   countOpenReports();
   loadAi();
@@ -481,6 +482,13 @@ $('todo').addEventListener('click',e=>{
   if(f){ $('mbQ').value=f.dataset.find; renderMembers(); $('mbCard').scrollIntoView({behavior:'smooth',block:'start'}); return; }
   const j=e.target.closest('[data-jump]'); if(j) $(j.dataset.jump).scrollIntoView({behavior:'smooth',block:'start'});
 });
+/* ---- 가입 없이(기기 저장으로) 쓰는 사람 — admin_local_usage() (SQL 실행 전이면 조용히 건너뜀) ---- */
+async function loadLocalUsage(){
+  const { data, error } = await sb.rpc('admin_local_usage');
+  if(error || !data) return;
+  const t=$('tiles'); if(!t || t.querySelector('[data-local]')) return;
+  t.insertAdjacentHTML('beforeend', `<div class="tile" data-local><div class="k">가입 없이 쓰는 사람</div><div class="v">${fmt(data.this_week)}<small>명</small></div><div class="d">이번 주 앱을 연 기기 · 최근 30일 ${fmt(data.last30)}명</div></div>`);
+}
 $('reload').onclick=load;
 load();
 </script>

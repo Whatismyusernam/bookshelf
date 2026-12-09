@@ -1168,6 +1168,8 @@ if(window.OB_IS_APP){
 .fr-join p{font-size:13px;color:var(--muted);line-height:1.6;margin:0 auto 16px;max-width:420px}
 .local-bar{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:9px 12px;border:1px dashed var(--seal-soft,#c5d6ec);border-radius:10px;background:var(--surface);font-size:12.5px;color:var(--ink);line-height:1.45}
 .local-bar span{flex:1;min-width:0}
+.local-bar .lb-sub{display:block;margin-top:3px;font-size:11.5px;color:var(--muted)}
+.local-bar .lb-sub button{background:none;border:0;padding:0;font:inherit;color:var(--seal);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .local-bar .lb-join{flex:none;border:0;border-radius:8px;background:var(--seal);color:#fff;padding:6px 11px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 .local-bar .lb-x{flex:none;border:0;background:none;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:0 2px}
 #lp .lp-note b{color:var(--ink-soft);font-weight:600}
@@ -1952,7 +1954,7 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
 </header>
 
 <main>
-  <div class="local-bar hide" id="localBar"><span><b id="localBarCount"></b>이 기기에만 저장돼 있어요 · 가입하면 아이폰·아이패드·웹에서 함께 보고, 기기를 바꿔도 안전해요</span><button type="button" class="lb-join" id="localBarJoin">가입하기</button><button type="button" class="lb-x" id="localBarX" aria-label="닫기">×</button></div>
+  <div class="local-bar hide" id="localBar"><span><b id="localBarCount"></b>이 기기에만 저장돼 있어요 · 가입하면 아이폰·아이패드·웹에서 함께 보고, 기기를 바꿔도 안전해요<span class="lb-sub"><button type="button" id="localBarBackup">파일로 백업하기</button><span id="localBarHome" class="hide"> · Safari에서는 <b>홈 화면에 추가</b>해 두면 기록이 더 오래 안전해요</span></span></span><button type="button" class="lb-join" id="localBarJoin">가입하기</button><button type="button" class="lb-x" id="localBarX" aria-label="닫기">×</button></div>
   <div id="libraryView">
     <section class="homerec hide" id="homeRec"></section>
     <section class="report hide" id="report"></section>
@@ -3081,8 +3083,17 @@ async function enterLocal(){
   showGate();
   const ok=await bootWithData();
   hideGate();
-  if(ok){ checkVisitStreak(); obWidgetSync(); obAfterLoad(); }
+  if(ok){ checkVisitStreak(); track('app_open'); obWidgetSync(); obAfterLoad(); localBackupNudge(); }
   localBarRender();
+}
+/* 기기에만 저장된 기록이 3권 이상인데 30일 넘게 백업을 안 했으면, 7일에 한 번 알려 줘요 */
+function localBackupNudge(){
+  try{
+    const now=Date.now(), last=+(localStorage.getItem('ob_last_export')||0), told=+(localStorage.getItem('ob_backup_nudged')||0);
+    if(books.length<3 || now-last<30*864e5 || now-told<7*864e5) return;
+    localStorage.setItem('ob_backup_nudged', String(now));
+    setTimeout(()=>showToast(`이 기기에만 책 ${books.length}권이 저장돼 있어요 — 위의 '파일로 백업하기'나 가입으로 안전하게 보관하세요`), 2600);
+  }catch(e){}
 }
 /* 가입·로그인 창 열기(기기 저장 중이면 '로그인 없이 계속 쓰기'로 돌아올 수 있어요) */
 function openJoin(msg){
@@ -3106,6 +3117,8 @@ function localBarRender(){
   const reopen = marks.some(k=>n>=k && closedAt<k);
   el.classList.toggle('hide', closedAt>0 && !reopen);
   const c=document.getElementById('localBarCount'); if(c) c.textContent = n ? `책 ${n}권이 ` : '';
+  const hm=document.getElementById('localBarHome');   // 아이폰·아이패드 Safari(홈 화면 앱·iOS 앱 아님): 7일 규칙 안내
+  if(hm){ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1); hm.classList.toggle('hide', !(ios && !window.OB_IS_APP && !navigator.standalone)); }
 }
 
 /* ---------- 4단계: 가입·로그인할 때 이 기기의 기록을 계정으로 옮기기 ----------
@@ -6524,6 +6537,7 @@ async function exportData(){
   const payload={ app:'오버북', format:2, exportedAt:new Date().toISOString(), books:outBooks, ideas:outIdeas };
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
   const bkName=`오버북_백업_${new Date().toISOString().slice(0,10)}.json`;
+  try{ localStorage.setItem('ob_last_export', String(Date.now())); }catch(e){}   // 로그인 없이 쓰는 분께 백업 알림을 줄 때 써요
   if(await obAppShareBlob(blob, bkName)) return;
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
   a.download=bkName; a.click(); URL.revokeObjectURL(a.href);
@@ -8139,6 +8153,7 @@ function showAuthForm(){
 /* 로그인 없이: 처음이면 기기 책장 열기, 이미 기기 책장을 쓰는 중이면 창만 닫기 */
 document.getElementById('authLocal').onclick=()=>{ if(isLocal()){ hideGate(); } else { landingDismissed=true; enterLocal(); } };
 document.getElementById('localBarJoin').onclick=()=>openJoin();
+document.getElementById('localBarBackup').onclick=()=>exportData();
 document.getElementById('frJoinBtn').onclick=()=>openJoin('가입하면 친구 기능을 쓸 수 있어요. 지금 이 기기의 기록은 그대로 옮겨져요.');
 document.getElementById('localBarX').onclick=()=>{ try{ localStorage.setItem(LOCAL_BAR_KEY, String(Math.max(1,books.length))); }catch(e){} localBarRender(); };
 function setAuthMode(m){

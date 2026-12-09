@@ -1157,6 +1157,15 @@ if(window.OB_IS_APP){
 #lp .lp-btn:hover{background:var(--seal-2);transform:translateY(-1px);box-shadow:0 9px 24px rgba(30,77,140,.34)}
 #lp .lp-btn:focus-visible{outline:3px solid var(--seal-soft);outline-offset:2px}
 #lp .lp-note{font-size:13px;color:var(--muted)}
+#lp .lp-login{font-size:13px;color:var(--muted)}
+#lp .lp-login button{background:none;border:0;padding:0;color:var(--seal);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.auth-local{text-align:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.auth-local button{background:none;border:1px solid var(--line);border-radius:10px;padding:9px 16px;font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer}
+.auth-local-note{font-size:11.5px;color:var(--muted);margin-top:6px}
+.local-bar{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:9px 12px;border:1px dashed var(--seal-soft,#c5d6ec);border-radius:10px;background:var(--surface);font-size:12.5px;color:var(--ink);line-height:1.45}
+.local-bar span{flex:1;min-width:0}
+.local-bar .lb-join{flex:none;border:0;border-radius:8px;background:var(--seal);color:#fff;padding:6px 11px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.local-bar .lb-x{flex:none;border:0;background:none;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:0 2px}
 #lp .lp-note b{color:var(--ink-soft);font-weight:600}
 
 #lp .lp-card{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 26px 20px;box-shadow:var(--lp-shadow)}
@@ -1680,7 +1689,7 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
   <div class="lp-nav">
     <div class="lp-nav-in">
       <div class="lp-brand"><span class="lp-seal">冊</span><b>오버북<span> · 책을 기록하다</span></b></div>
-      <button type="button" class="lp-navcta" data-lpcta>시작하기</button>
+      <button type="button" class="lp-navcta" data-lpcta>로그인</button>
     </div>
   </div>
 
@@ -1691,8 +1700,8 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
         <h1 class="lp-reveal">읽은 책을 <span class="mk">표지째,</span><br>나만의 책장에 꽂아두세요</h1>
         <p class="lp-sub lp-reveal">다 읽고 나면 흩어지던 독서를 한곳에. 표지로 모아두고, 언제부터 언제까지 읽었는지까지 남겨요.</p>
         <div class="lp-herocta lp-reveal">
-          <button type="button" class="lp-btn" data-lpcta>무료로 시작하기</button>
-          <span class="lp-note"><b>구글 계정</b>으로 10초면 충분해요</span>
+          <button type="button" class="lp-btn" data-lplocal>가입 없이 바로 시작하기</button>
+          <span class="lp-login">계정이 있나요? <button type="button" data-lpcta>로그인</button></span>
         </div>
       </div>
       <div class="vis lp-reveal">
@@ -1825,8 +1834,8 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
       <div class="lp-band lp-reveal">
         <div class="cseal">冊</div>
         <h2>오늘 읽은 책부터 꽂아보세요</h2>
-        <p>가입은 10초, 첫 책을 꽂는 데는 1분. 무료로 시작할 수 있어요.</p>
-        <button type="button" class="lp-btnlight" data-lpcta>무료로 시작하기</button>
+        <p>가입 없이 바로, 첫 책을 꽂는 데는 1분. 가입하면 아이폰·아이패드·웹에서 함께 볼 수 있어요.</p>
+        <button type="button" class="lp-btnlight" data-lplocal>가입 없이 바로 시작하기</button>
       </div>
     </div>
   </div>
@@ -1871,6 +1880,7 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
       <div class="auth-err hide" id="authErr"></div>
       <button class="btn primary auth-submit" id="authSubmit">로그인</button>
       <div class="auth-forgot" id="authForgotRow"><button id="authForgot">비밀번호를 잊으셨나요?</button></div>
+      <div class="auth-local" id="authLocalRow"><button type="button" id="authLocal">로그인 없이 시작하기</button><div class="auth-local-note" id="authLocalNote">기록은 이 기기에만 저장돼요. 나중에 가입하면 그대로 옮겨져요.</div></div>
       <div class="auth-toggle"><span id="authToggleText">계정이 없으신가요?</span><button id="authToggle">회원가입</button></div>
       <p class="auth-policy">가입·로그인하면 <span class="ob-report-ui"><a href="./terms.html" target="_blank" rel="noopener">이용약관</a>에 동의하고, </span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a>에 따라 정보가 처리돼요.</p>
     </div>
@@ -1938,6 +1948,7 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
 </header>
 
 <main>
+  <div class="local-bar hide" id="localBar"><span><b id="localBarCount"></b>이 기기에만 저장돼 있어요 · 가입하면 아이폰·아이패드·웹에서 함께 보고, 기기를 바꿔도 안전해요</span><button type="button" class="lb-join" id="localBarJoin">가입하기</button><button type="button" class="lb-x" id="localBarX" aria-label="닫기">×</button></div>
   <div id="libraryView">
     <section class="homerec hide" id="homeRec"></section>
     <section class="report hide" id="report"></section>
@@ -2701,7 +2712,7 @@ let cloudLoadedOK=false;
 /* 앱(camelCase) ↔ DB(snake_case) 변환기: 경계에서만 이름을 바꿔 나머지 코드는 DB를 모름 */
 function toRow(b){
   return {
-    id:b.id, user_id:currentUserId,
+    id:b.id, user_id:ownerId(),
     created_at:b.createdAt?new Date(b.createdAt).toISOString():new Date().toISOString(),
     title:b.title||'', author:b.author||'', publisher:b.publisher||'', year:b.year||'',
     cat:normCat(b.cat), status:b.status||'done', date:b.date||null, date_start:b.dateStart||null,
@@ -2785,16 +2796,16 @@ async function urlToDataUrl(url){
 async function signShots(allShots){
   const withPath=allShots.filter(s=>s.path);
   if(!withPath.length) return;
-  const { data, error } = await sb.storage.from(BUCKET).createSignedUrls(withPath.map(s=>s.path), 60*60*24*7);
+  const { data, error } = await db().storage.from(BUCKET).createSignedUrls(withPath.map(s=>s.path), 60*60*24*7);
   if(error){ console.warn('sign failed', error); showToast('사진을 불러오지 못했어요 (사진이 삭제된 건 아니에요) — 새로고침 해주세요'); return; }
   (data||[]).forEach((d,i)=>{ if(d && d.signedUrl) withPath[i].img=d.signedUrl; });
 }
 async function cloudLoadImpl(){
-  const { data:bookRows, error:be } = await sb.from('books').select('*').order('created_at',{ascending:true});
+  const { data:bookRows, error:be } = await db().from('books').select('*').order('created_at',{ascending:true});
   if(be) throw be;
-  const { data:shotRows, error:se } = await sb.from('quote_shots').select('*').order('created_at',{ascending:true});
+  const { data:shotRows, error:se } = await db().from('quote_shots').select('*').order('created_at',{ascending:true});
   if(se) throw se;
-  const { data:reactRows, error:re } = await sb.from('reactions').select('*');
+  const { data:reactRows, error:re } = await db().from('reactions').select('*');
   if(re) throw re;
   const shotsByBook={}; const allShots=[];
   (shotRows||[]).forEach(row=>{
@@ -2808,15 +2819,15 @@ async function cloudLoadImpl(){
   await loadShelfLayout();
   goals={};
   try{
-    const { data:goalRows, error:ge } = await sb.from('yearly_goals').select('*');
+    const { data:goalRows, error:ge } = await db().from('yearly_goals').select('*');
     if(!ge) (goalRows||[]).forEach(r=>{ goals[r.year]=r.count; });
     else console.warn('goals load skipped', ge);   // 테이블 미생성 시에도 앱은 정상 동작
   }catch(e){ console.warn('goals load skipped', e); }
   ideas=[];
   try{
-    const { data:ideaRows, error:ie } = await sb.from('ideas').select('*').order('created_at',{ascending:true});
+    const { data:ideaRows, error:ie } = await db().from('ideas').select('*').order('created_at',{ascending:true});
     if(ie) throw ie;
-    const { data:ishotRows } = await sb.from('idea_shots').select('*').order('created_at',{ascending:true});
+    const { data:ishotRows } = await db().from('idea_shots').select('*').order('created_at',{ascending:true});
     const byIdea={}; const iShots=[];
     (ishotRows||[]).forEach(row=>{
       const s={ id:row.id, text:row.ocr_text||'', path:row.img_url||'', img: row.img_url ? '' : (row.img||'') };
@@ -2840,8 +2851,8 @@ async function syncShots(b){
   // 1) 아직 안 올라간(base64) 사진 업로드 → 경로 기록
   for(const s of shots){
     if(!s.path && s.img && s.img.indexOf('data:')===0){
-      const path=currentUserId+'/'+s.id+'.jpg';
-      const { error:ue } = await sb.storage.from(BUCKET).upload(path, dataUrlToBlob(s.img), { contentType:'image/jpeg' });
+      const path=ownerId()+'/'+s.id+'.jpg';
+      const { error:ue } = await db().storage.from(BUCKET).upload(path, dataUrlToBlob(s.img), { contentType:'image/jpeg' });
       if(ue && !/exist/i.test(ue.message||'')) throw ue;   // 이미 있으면 그대로 사용
       s.path=path;
     }
@@ -2849,20 +2860,20 @@ async function syncShots(b){
   // 2) DB엔 있는데 지금 목록엔 없는 사진 = 삭제된 것 → 파일+행 제거
   //    단, 클라우드 로드가 완전히 성공한 세션에서만 수행 (로드 실패 상태에서의 영구 삭제 방지)
   if(cloudLoadedOK){
-    const { data:existing, error:le } = await sb.from('quote_shots').select('id,img_url').eq('book_id', b.id);
+    const { data:existing, error:le } = await db().from('quote_shots').select('id,img_url').eq('book_id', b.id);
     if(le) throw le;
     const keep=new Set(shots.map(s=>s.id));
     const gone=(existing||[]).filter(r=>!keep.has(r.id));
     if(gone.length){
       const paths=gone.map(r=>r.img_url).filter(Boolean);
-      if(paths.length) await sb.storage.from(BUCKET).remove(paths);
-      await sb.from('quote_shots').delete().in('id', gone.map(r=>r.id));
+      if(paths.length) await db().storage.from(BUCKET).remove(paths);
+      await db().from('quote_shots').delete().in('id', gone.map(r=>r.id));
     }
   }
   // 3) 현재 사진 행 upsert (Storage 사진은 base64 비움 / 옛 base64는 유지)
   if(shots.length){
-    const rows=shots.map(s=>({ id:s.id, book_id:b.id, user_id:currentUserId, img: s.path ? null : (s.img||null), img_url: s.path||null, ocr_text:s.text||'' }));
-    const { error:pe } = await sb.from('quote_shots').upsert(rows, { onConflict:'id' });
+    const rows=shots.map(s=>({ id:s.id, book_id:b.id, user_id:ownerId(), img: s.path ? null : (s.img||null), img_url: s.path||null, ocr_text:s.text||'' }));
+    const { error:pe } = await db().from('quote_shots').upsert(rows, { onConflict:'id' });
     if(pe) throw pe;
   }
 }
@@ -2875,30 +2886,30 @@ function obHwFavApply(b){
 async function cloudSaveBookImpl(b){
   obHwFavApply(b);
   const row=toRow(b);
-  let { error } = await sb.from('books').upsert(row, { onConflict:'id' });
+  let { error } = await db().from('books').upsert(row, { onConflict:'id' });
   // date_start 컬럼을 아직 Supabase에 추가하지 않은 경우: 그 칸만 빼고 다시 저장(앱은 정상 동작).
   // 읽기 시작일을 영구 보관하려면 매뉴얼의 SQL(ALTER TABLE books ADD COLUMN date_start text)을 한 번 실행하세요.
   if(error && /date_start/.test(error.message||'')){
     const { date_start, ...rest } = row;
-    ({ error } = await sb.from('books').upsert(rest, { onConflict:'id' }));
+    ({ error } = await db().from('books').upsert(rest, { onConflict:'id' }));
     if(!error) console.warn('date_start 컬럼이 없어 시작일은 저장되지 않았습니다. 매뉴얼의 SQL을 실행하세요.');
   }
   // pinned_at(선반 앞에 두기) 칸을 아직 만들지 않은 경우: 그 칸만 빼고 저장해요(책 저장은 그대로 돼요).
   if(error && /pinned_at/.test(error.message||'')){
     const { pinned_at, ...rest } = row;
-    ({ error } = await sb.from('books').upsert(rest, { onConflict:'id' }));
+    ({ error } = await db().from('books').upsert(rest, { onConflict:'id' }));
     if(!error) console.warn('pinned_at 컬럼이 없어 앞에 두기는 저장되지 않았습니다. 분류·선반 SQL을 실행하세요.');
   }
   // 쪽수 칸(total_pages·current_page)을 아직 만들지 않은 경우: 그 칸만 빼고 저장해요(독서 습관 SQL 실행 전 대비).
   if(error && /(total_pages|current_page)/.test(error.message||'')){
     const { total_pages, current_page, ...rest } = row;
-    ({ error } = await sb.from('books').upsert(rest, { onConflict:'id' }));
+    ({ error } = await db().from('books').upsert(rest, { onConflict:'id' }));
     if(!error) console.warn('쪽수 칸이 없어 쪽수는 저장되지 않았습니다. 독서 습관 SQL을 실행하세요.');
   }
   // 회독 기록 칸(reads)을 아직 만들지 않은 경우: 그 칸만 빼고 저장해요. 지난 회독 기록은 이 기기 화면에만 남아요.
   if(error && /\breads\b/.test(error.message||'')){
     const { reads, ...rest } = row;
-    ({ error } = await sb.from('books').upsert(rest, { onConflict:'id' }));
+    ({ error } = await db().from('books').upsert(rest, { onConflict:'id' }));
     if(!error && readsOf(b).length){ console.warn('reads 칸이 없어 회독 기록은 저장되지 않았습니다. 회독 SQL을 실행하세요.'); if(!window._rrWarned){ window._rrWarned=true; showToast('회독 기록 저장 칸이 아직 없어요 — 관리자 SQL이 필요해요'); } }
   }
   if(error) throw error;
@@ -2906,28 +2917,182 @@ async function cloudSaveBookImpl(b){
 }
 async function cloudDeleteBookImpl(id){
   // 사진 파일은 cascade로 안 지워지므로 Storage에서 먼저 삭제
-  const { data:shots } = await sb.from('quote_shots').select('img_url').eq('book_id', id);
+  const { data:shots } = await db().from('quote_shots').select('img_url').eq('book_id', id);
   const paths=(shots||[]).map(r=>r.img_url).filter(Boolean);
-  if(paths.length) await sb.storage.from(BUCKET).remove(paths);
-  const { error } = await sb.from('books').delete().eq('id', id); // 행(사진·반응)은 FK cascade
+  if(paths.length) await db().storage.from(BUCKET).remove(paths);
+  const { error } = await db().from('books').delete().eq('id', id); // 행(사진·반응)은 FK cascade
   if(error) throw error;
 }
 async function cloudSaveReactionImpl(bookId, hash, value){
   try{
     if(value===0){
-      await sb.from('reactions').delete().eq('book_id', bookId).eq('passage_hash', hash);
+      await db().from('reactions').delete().eq('book_id', bookId).eq('passage_hash', hash);
     } else {
-      await sb.from('reactions').upsert(
-        { user_id:currentUserId, book_id:bookId, passage_hash:hash, value },
+      await db().from('reactions').upsert(
+        { user_id:ownerId(), book_id:bookId, passage_hash:hash, value },
         { onConflict:'user_id,book_id,passage_hash' }
       );
     }
   }catch(e){ console.warn('reaction save failed', e); }
 }
+/* ---------- 로그인 없이 쓰기: 기기 저장소(localDb) ----------
+   서버(Supabase)와 똑같은 모양으로 부를 수 있는 작은 기기용 데이터베이스예요.
+   위의 저장 코드(cloudLoadImpl·syncShots 등)는 db().from(...)만 부르고, 지금 모드에 따라
+   서버(sb) 또는 이 기기 저장소(localDb)가 대신 답해요. 그래서 저장 코드는 하나로 유지돼요.
+   - 웹: IndexedDB / iOS 앱: 앱 전용 파일 저장소(Capacitor Filesystem, 앱을 지우기 전까지 남아요)
+   - 사진은 'f:경로' 키에 data URL로 따로 보관해요(createSignedUrls가 그 data URL을 돌려줘요). */
+let storeMode='cloud';                                  // 'cloud' | 'local'
+const LOCAL_FLAG='ob_local_mode';                       // '1'이면 다음에 열 때도 기기 저장으로 바로 들어가요
+function db(){ return storeMode==='local' ? localDb : sb; }
+function ownerId(){ return storeMode==='local' ? 'local' : currentUserId; }
+function isLocal(){ return storeMode==='local'; }
+function hasShelf(){ return storeMode==='local' || !!currentUserId; }   // 책장을 쓸 수 있는 상태(로그인 또는 기기 저장)
+const localDb=(function(){
+  const TABLES=['books','quote_shots','reactions','yearly_goals','ideas','idea_shots','reading_logs','habit_settings','shelf_layouts'];
+  const CASCADE={ books:[['quote_shots','book_id'],['reactions','book_id']], ideas:[['idea_shots','idea_id']] };
+  /* 저장 방식 2가지: 앱이면 파일, 아니면 IndexedDB */
+  function capFs(){ try{ return window.OB_IS_APP && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem; }catch(e){ return null; } }
+  const fsKey=k=>'overbook-local/'+encodeURIComponent(k)+'.json';
+  let idbP=null;
+  function idb(){
+    if(!idbP) idbP=new Promise((res,rej)=>{
+      const r=indexedDB.open('overbook-local',1);
+      r.onupgradeneeded=()=>{ r.result.createObjectStore('kv'); };
+      r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
+    });
+    return idbP;
+  }
+  const backend={
+    async get(k){
+      const F=capFs();
+      if(F){ try{ const r=await F.readFile({ path:fsKey(k), directory:'DATA', encoding:'utf8' }); return JSON.parse(r.data); }catch(e){ return undefined; } }
+      const d=await idb();
+      return new Promise((res,rej)=>{ const q=d.transaction('kv').objectStore('kv').get(k); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); });
+    },
+    async set(k,v){
+      const F=capFs();
+      if(F){ await F.writeFile({ path:fsKey(k), data:JSON.stringify(v), directory:'DATA', encoding:'utf8', recursive:true }); return; }
+      const d=await idb();
+      return new Promise((res,rej)=>{ const t=d.transaction('kv','readwrite'); t.objectStore('kv').put(v,k); t.oncomplete=()=>res(); t.onerror=()=>rej(t.error); });
+    },
+    async del(k){
+      const F=capFs();
+      if(F){ try{ await F.deleteFile({ path:fsKey(k), directory:'DATA' }); }catch(e){} return; }
+      const d=await idb();
+      return new Promise((res,rej)=>{ const t=d.transaction('kv','readwrite'); t.objectStore('kv').delete(k); t.oncomplete=()=>res(); t.onerror=()=>rej(t.error); });
+    }
+  };
+  let mem=null;
+  async function init(){
+    if(mem) return mem;
+    const m={};
+    for(const t of TABLES){ const v=await backend.get('t:'+t); m[t]=Array.isArray(v)?v:[]; }
+    mem=m; return mem;
+  }
+  async function persist(t){ await backend.set('t:'+t, mem[t]); }
+  const nowIso=()=>new Date().toISOString();
+  const pick=(r,cols)=>{ if(!cols || cols==='*') return {...r}; const o={}; String(cols).split(',').map(c=>c.trim()).forEach(c=>{ o[c]=r[c]===undefined?null:r[c]; }); return o; };
+  class Q{
+    constructor(t){ this.t=t; this.op='select'; this.f=[]; this.ord=null; this.one=false; this.cols='*'; }
+    select(c){ if(this.op==='select') this.cols=c||'*'; return this; }
+    insert(rows){ this.op='insert'; this.rows=[].concat(rows); return this; }
+    upsert(rows,o){ this.op='upsert'; this.rows=[].concat(rows); this.conf=((o&&o.onConflict)||'id').split(',').map(x=>x.trim()); return this; }
+    update(p){ this.op='update'; this.patch=p; return this; }
+    delete(){ this.op='delete'; return this; }
+    eq(c,v){ this.f.push(r=>String(r[c])===String(v)); return this; }
+    in(c,a){ const S=new Set((a||[]).map(String)); this.f.push(r=>S.has(String(r[c]))); return this; }
+    gte(c,v){ this.f.push(r=>String(r[c]??'')>=String(v)); return this; }
+    order(c,o){ this.ord=[c, !(o&&o.ascending===false)]; return this; }
+    maybeSingle(){ this.one=true; return this; }
+    then(res,rej){ return this.run().then(res,rej); }
+    async run(){
+      try{
+        const m=await init(); const t=this.t;
+        if(!m[t]) m[t]=[];
+        const hit=r=>this.f.every(fn=>fn(r));
+        if(this.op==='select'){
+          let rows=m[t].filter(hit);
+          if(this.ord){ const [c,asc]=this.ord; rows=rows.slice().sort((a,b)=>{ const x=String(a[c]??''), y=String(b[c]??''); return (x<y?-1:x>y?1:0)*(asc?1:-1); }); }
+          rows=rows.map(r=>pick(r,this.cols));
+          return { data: this.one ? (rows[0]||null) : rows, error:null };
+        }
+        if(this.op==='insert' || this.op==='upsert'){
+          for(const row of this.rows){
+            const r={...row};
+            const ex = this.op==='upsert' ? m[t].find(x=>this.conf.every(c=>String(x[c])===String(r[c]))) : null;
+            if(ex) Object.assign(ex, r);
+            else { if(!r.id && t!=='reading_logs' && t!=='habit_settings' && t!=='shelf_layouts' && t!=='yearly_goals' && t!=='reactions') r.id=uid(); if(!r.created_at) r.created_at=nowIso(); m[t].push(r); }
+          }
+          await persist(t); return { data:null, error:null };
+        }
+        if(this.op==='update'){
+          m[t].filter(hit).forEach(r=>Object.assign(r,this.patch)); await persist(t); return { data:null, error:null };
+        }
+        if(this.op==='delete'){
+          const gone=m[t].filter(hit); m[t]=m[t].filter(r=>!hit(r)); await persist(t);
+          for(const [ct,col] of (CASCADE[t]||[])){ const ids=new Set(gone.map(r=>String(r.id))); const before=m[ct].length; m[ct]=m[ct].filter(r=>!ids.has(String(r[col]))); if(m[ct].length!==before) await persist(ct); }
+          return { data:null, error:null };
+        }
+        return { data:null, error:{ message:'unsupported '+this.op } };
+      }catch(e){ return { data:null, error:{ message:String(e&&e.message||e) } }; }
+    }
+  }
+  const blobToDataUrl=b=>new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=()=>rej(fr.error); fr.readAsDataURL(b); });
+  const storage={ from:()=>({
+    async upload(path, blob){ try{ await backend.set('f:'+path, typeof blob==='string'?blob:await blobToDataUrl(blob)); return { error:null }; }catch(e){ return { error:{ message:String(e&&e.message||e) } }; } },
+    async remove(paths){ for(const p of [].concat(paths||[])) await backend.del('f:'+p); return { error:null }; },
+    async createSignedUrls(paths){ const data=[]; for(const p of paths||[]){ data.push({ path:p, signedUrl:(await backend.get('f:'+p))||null }); } return { data, error:null }; },
+    async createSignedUrl(p){ return { data:{ signedUrl:(await backend.get('f:'+p))||null }, error:null }; }
+  })};
+  return {
+    from:(t)=>new Q(t), storage,
+    async count(){ const m=await init(); return m.books.length; },
+    async dump(){ const m=await init(); return JSON.parse(JSON.stringify(m)); },        // 4단계(가입 시 옮기기)에서 써요
+    async file(path){ return backend.get('f:'+path); },
+    async wipe(){ const m=await init(); for(const t of ['quote_shots','idea_shots']) for(const r of m[t]) if(r.img_url) await backend.del('f:'+r.img_url); for(const t of TABLES){ m[t]=[]; await persist(t); } }
+  };
+})();
+/* 로그인 없이 시작하기 → 기기 저장으로 책장 열기 */
+async function enterLocal(){
+  storeMode='local';
+  try{ localStorage.setItem(LOCAL_FLAG,'1'); }catch(e){}
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}   // '지우지 말아 달라'는 요청(허락은 브라우저가 정해요)
+  bootedUser=null; currentUserId=null;
+  hideLanding();
+  document.getElementById('authForm').classList.add('hide');
+  const ld=document.getElementById('authLoading'); ld.classList.remove('hide'); ld.textContent='책장을 여는 중…';
+  showGate();
+  const ok=await bootWithData();
+  hideGate();
+  if(ok){ checkVisitStreak(); obWidgetSync(); obAfterLoad(); }
+  localBarRender();
+}
+/* 가입·로그인 창 열기(기기 저장 중이면 '로그인 없이 계속 쓰기'로 돌아올 수 있어요) */
+function openJoin(msg){
+  showAuthForm(); showGate();
+  const n=document.getElementById('authLocalNote');
+  const b=document.getElementById('authLocal');
+  if(isLocal()){ if(b) b.textContent='로그인 없이 계속 쓰기'; if(n) n.textContent=msg||'가입하면 지금 이 기기의 기록이 계정으로 그대로 옮겨져요.'; }
+  else { if(b) b.textContent='로그인 없이 시작하기'; if(n) n.textContent='기록은 이 기기에만 저장돼요. 나중에 가입하면 그대로 옮겨져요.'; }
+}
+function leaveLocalFlag(){ try{ localStorage.removeItem(LOCAL_FLAG); }catch(e){} }
+function localFlagOn(){ try{ return localStorage.getItem(LOCAL_FLAG)==='1'; }catch(e){ return false; } }
+/* 화면 위 얇은 띠: '이 기기에만 저장돼요' — 닫으면 책이 5·10·20·40권이 될 때 다시 보여요 */
+const LOCAL_BAR_KEY='ob_localbar_closed_at';
+function localBarRender(){
+  const el=document.getElementById('localBar'); if(!el) return;
+  if(!isLocal()){ el.classList.add('hide'); return; }
+  let closedAt=0; try{ closedAt=+(localStorage.getItem(LOCAL_BAR_KEY)||0); }catch(e){}
+  const n=books.length, marks=[5,10,20,40];
+  const reopen = marks.some(k=>n>=k && closedAt<k);
+  el.classList.toggle('hide', closedAt>0 && !reopen);
+  const c=document.getElementById('localBarCount'); if(c) c.textContent = n ? `책 ${n}권이 ` : '';
+}
+
 /* ---------- 저장소(Store) ----------
    책·사진·아이디어·기록을 어디에 저장할지 이 한 겹에서 정해요.
    지금은 서버(CloudStore)뿐이고, '로그인 없이 쓰기'(기기 저장, LocalStore)를 붙일 자리예요.
-   화면 코드는 Store.xxx 또는 아래 cloudXxx 이름만 부르고, sb.from(...)으로 직접 저장하지 않아요.
+   화면 코드는 Store.xxx 또는 아래 cloudXxx 이름만 부르고, db().from(...)으로 직접 저장하지 않아요.
    각 메서드는 예전 코드와 같은 모양({data, error} 또는 throw)으로 돌려줘요. */
 var CloudStore={
   kind:'cloud',
@@ -2938,14 +3103,14 @@ var CloudStore={
   saveGoal:(year,count)=>cloudSaveGoalImpl(year,count),
   saveIdea:(...a)=>cloudSaveIdeaImpl(...a),
   deleteIdea:(...a)=>cloudDeleteIdeaImpl(...a),
-  updateBook:(id,patch)=>sb.from('books').update(patch).eq('id', id),
-  updateIdea:(id,patch)=>sb.from('ideas').update(patch).eq('id', id),
-  loadReadLogs:(since)=>sb.from('reading_logs').select('k,day,kind,book_id,page').gte('day', since).order('day',{ascending:false}),
-  saveReadLog:(row)=>sb.from('reading_logs').upsert({ user_id:currentUserId, ...row }, { onConflict:'user_id,k' }),
-  loadHabitSettings:()=>sb.from('habit_settings').select('*').maybeSingle(),
-  saveHabitSettings:(row)=>sb.from('habit_settings').upsert({ user_id:currentUserId, ...row }, { onConflict:'user_id' }),
-  loadShelfLayout:()=>sb.from('shelf_layouts').select('layout').eq('user_id', currentUserId).maybeSingle(),
-  saveShelfLayout:(layout)=>sb.from('shelf_layouts').upsert({ user_id:currentUserId, layout, updated_at:new Date().toISOString() }, { onConflict:'user_id' })
+  updateBook:(id,patch)=>db().from('books').update(patch).eq('id', id),
+  updateIdea:(id,patch)=>db().from('ideas').update(patch).eq('id', id),
+  loadReadLogs:(since)=>db().from('reading_logs').select('k,day,kind,book_id,page').gte('day', since).order('day',{ascending:false}),
+  saveReadLog:(row)=>db().from('reading_logs').upsert({ user_id:ownerId(), ...row }, { onConflict:'user_id,k' }),
+  loadHabitSettings:()=>db().from('habit_settings').select('*').maybeSingle(),
+  saveHabitSettings:(row)=>db().from('habit_settings').upsert({ user_id:ownerId(), ...row }, { onConflict:'user_id' }),
+  loadShelfLayout:()=>db().from('shelf_layouts').select('layout').eq('user_id', ownerId()).maybeSingle(),
+  saveShelfLayout:(layout)=>db().from('shelf_layouts').upsert({ user_id:ownerId(), layout, updated_at:new Date().toISOString() }, { onConflict:'user_id' })
 };
 var Store=CloudStore;
 function cloudLoad(){ return Store.load(); }
@@ -3901,10 +4066,10 @@ async function exportBookCard(b){
 /* ---------- 연간 목표 (진행 링) ---------- */
 async function cloudSaveGoalImpl(year, count){
   if(count>0){
-    const { error } = await sb.from('yearly_goals').upsert({ user_id:currentUserId, year, count }, { onConflict:'user_id,year' });
+    const { error } = await db().from('yearly_goals').upsert({ user_id:ownerId(), year, count }, { onConflict:'user_id,year' });
     if(error) throw error;
   } else {
-    const { error } = await sb.from('yearly_goals').delete().eq('year', year);
+    const { error } = await db().from('yearly_goals').delete().eq('year', year);
     if(error) throw error;
   }
 }
@@ -4024,6 +4189,7 @@ function coverHTML(b,cls){
   return `<div class="cover ${ph} st-${st}" style="--cc:${catHex(b.cat)}">${img}${body}${stBadge}${memo}${rr}</div>`;
 }
 function render(){
+  try{ localBarRender(); }catch(e){}
   try{ pathCelCheck(); }catch(e){}
   try{ obWidgetSync(); }catch(e){}
   renderChips(); renderTagFilters(); renderTagCloud(); renderStats();
@@ -4476,7 +4642,7 @@ async function logActivity(kind, bookId, opts){
   const after=habitStats();
   if(!opts.quiet){ if(!before.thisDone && after.thisDone) obHaptic('success'); else if(isNew && kind==='read') obHaptic('light'); }
   try{
-    if(sb && currentUserId){
+    if(hasShelf()){
       const { error } = await Store.saveReadLog({ k, day, kind, book_id:bookId||null, page:l.page });
       if(error) console.warn('reading log skipped', error);
     }
@@ -4707,7 +4873,7 @@ function obNotifSync(){                                               // 겹쳐 
     const LN=obNotifPlugin(); if(!LN) return;
     await obNotifCancel();
     if(readLogs.some(l=>l.day===localDay())){ try{ await LN.cancel({ notifications:[{id:NOTIF_SNOOZE_ID}] }); }catch(e){} }
-    if(!currentUserId) return;
+    if(!hasShelf()) return;
     const plan=obNotifPlan(obNotifGet(), new Date()); if(!plan.length) return;
     try{
       await obNotifActions();
@@ -4750,7 +4916,7 @@ function obNotifTimeChanged(v){
    - 위젯을 누르면 overbook://path 로 앱이 열리고 '나의 독서 길' 창이 떠요. */
 function obWidgetPlugin(){ return (window.OB_IS_APP && window.Capacitor.Plugins && window.Capacitor.Plugins.WidgetBridge) || null; }
 function obWidgetPayload(){
-  if(!currentUserId) return { v:1, signedIn:false };
+  if(!hasShelf()) return { v:1, signedIn:false };
   const s=habitStats();
   const reading=books.filter(b=>b.status==='reading').sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0]||null;
   const num=v=>(v===null||v===undefined||v===''||isNaN(+v))?null:+v;
@@ -4776,7 +4942,7 @@ function obWidgetSync(){
 let obPendingPath=false;
 function obOpenPathIfReady(){
   if(!obPendingPath) return;
-  if(!currentUserId || !cloudLoadedOK || !habitOn()) return;    // 로그인·불러오기가 끝난 뒤 다시 불림
+  if(!hasShelf() || !cloudLoadedOK || !habitOn()) return;    // 로그인(또는 기기 저장)·불러오기가 끝난 뒤 다시 불림
   obPendingPath=false;
   try{ openHabit(); }catch(e){}
 }
@@ -4826,7 +4992,7 @@ async function obRunPendingNotif(){
       schedule:{ on:{ year:d.getFullYear(), month:d.getMonth()+1, day:d.getDate(), hour:d.getHours(), minute:d.getMinutes() } } }] }); }catch(e){ console.warn(e); }
     return;
   }
-  if(!currentUserId || !cloudLoadedOK) return;                      // 불러오기가 끝난 뒤 다시 불려요
+  if(!hasShelf() || !cloudLoadedOK) return;                      // 불러오기가 끝난 뒤 다시 불려요
   obPendingNotif=null;
   const b=p.bookId?books.find(x=>x.id===p.bookId):null;
   if(p.action==='read'){
@@ -5208,9 +5374,9 @@ function openRestReview(b){
 })();
 let pathCelBase=null, pathCelTimer=null;
 function pathCelCheck(){
-  if(!habitOn() || !cloudLoadedOK || !currentUserId) return;
+  if(!habitOn() || !cloudLoadedOK || !hasShelf()) return;
   const M=pathModel();
-  if(pathCelBase===null || pathCelBase.u!==currentUserId){ pathCelBase={ u:currentUserId, c:M.climbed, at:M.at, r:M.rests }; return; }
+  if(pathCelBase===null || pathCelBase.u!==ownerId()){ pathCelBase={ u:ownerId(), c:M.climbed, at:M.at, r:M.rests }; return; }
   if(M.climbed<=pathCelBase.c) return;
   const up=M.at-pathCelBase.at;
   const gift = M.rests>(pathCelBase.r||0) ? PATH_LOOKS[M.rests-1] : null;
@@ -6170,11 +6336,11 @@ async function removeIdea(){
 }
 /* 아이디어 클라우드 동기화 (books의 cloudSaveBook/syncShots와 동일 패턴) */
 async function cloudSaveIdeaImpl(n){
-  const row={ id:n.id, user_id:currentUserId,
+  const row={ id:n.id, user_id:ownerId(),
     created_at:n.createdAt?new Date(n.createdAt).toISOString():new Date().toISOString(),
     updated_at:new Date().toISOString(),
     title:n.title||'', body:n.body||'', tags:n.tags||[], book_id:n.bookId||null, page:n.page||null, pinned:!!n.pinned, status:n.status||'seed', retro:n.retro||'' };
-  let { error } = await sb.from('ideas').upsert(row, { onConflict:'id' });
+  let { error } = await db().from('ideas').upsert(row, { onConflict:'id' });
   // ideas 테이블에 새 열(book_id·pinned·status·retro)이 아직 없으면: 그 열만 빼고 재시도 (앱은 계속 동작)
   const dropped=[];
   while(error && /(book_id|pinned|status|retro|page)/i.test(error.message||'')){
@@ -6182,7 +6348,7 @@ async function cloudSaveIdeaImpl(n){
     const col=/retro/i.test(msg)?'retro':(/pinned/i.test(msg)?'pinned':(/status/i.test(msg)?'status':(/\bpage\b/i.test(msg)?'page':'book_id')));
     if(dropped.includes(col)) break;
     dropped.push(col); delete row[col];
-    ({ error } = await sb.from('ideas').upsert(row, { onConflict:'id' }));
+    ({ error } = await db().from('ideas').upsert(row, { onConflict:'id' }));
   }
   if(!error && dropped.length) showToast(`일부 항목(${dropped.join(', ')})은 클라우드 미저장 — Supabase의 ideas 테이블에 해당 열을 추가해 주세요`);
   if(error) throw error;
@@ -6190,35 +6356,35 @@ async function cloudSaveIdeaImpl(n){
   shots.forEach(s=>{ if(!s.id) s.id=uid(); if(s.path===undefined) s.path=''; });
   for(const s of shots){
     if(!s.path && s.img && s.img.indexOf('data:')===0){
-      const path=currentUserId+'/idea_'+s.id+'.jpg';
-      const { error:ue } = await sb.storage.from(BUCKET).upload(path, dataUrlToBlob(s.img), { contentType:'image/jpeg' });
+      const path=ownerId()+'/idea_'+s.id+'.jpg';
+      const { error:ue } = await db().storage.from(BUCKET).upload(path, dataUrlToBlob(s.img), { contentType:'image/jpeg' });
       if(ue && !/exist/i.test(ue.message||'')) throw ue;
       s.path=path;
     }
   }
   // 삭제 동기화는 클라우드 로드가 완전히 성공한 세션에서만 (영구 삭제 사고 방지)
   if(cloudLoadedOK){
-    const { data:existing, error:le } = await sb.from('idea_shots').select('id,img_url').eq('idea_id', n.id);
+    const { data:existing, error:le } = await db().from('idea_shots').select('id,img_url').eq('idea_id', n.id);
     if(le) throw le;
     const keep=new Set(shots.map(s=>s.id));
     const gone=(existing||[]).filter(r=>!keep.has(r.id));
     if(gone.length){
       const paths=gone.map(r=>r.img_url).filter(Boolean);
-      if(paths.length) await sb.storage.from(BUCKET).remove(paths);
-      await sb.from('idea_shots').delete().in('id', gone.map(r=>r.id));
+      if(paths.length) await db().storage.from(BUCKET).remove(paths);
+      await db().from('idea_shots').delete().in('id', gone.map(r=>r.id));
     }
   }
   if(shots.length){
-    const rows=shots.map(s=>({ id:s.id, idea_id:n.id, user_id:currentUserId, img: s.path ? null : (s.img||null), img_url: s.path||null, ocr_text:s.text||'' }));
-    const { error:pe } = await sb.from('idea_shots').upsert(rows, { onConflict:'id' });
+    const rows=shots.map(s=>({ id:s.id, idea_id:n.id, user_id:ownerId(), img: s.path ? null : (s.img||null), img_url: s.path||null, ocr_text:s.text||'' }));
+    const { error:pe } = await db().from('idea_shots').upsert(rows, { onConflict:'id' });
     if(pe) throw pe;
   }
 }
 async function cloudDeleteIdeaImpl(id){
-  const { data:shots } = await sb.from('idea_shots').select('img_url').eq('idea_id', id);
+  const { data:shots } = await db().from('idea_shots').select('img_url').eq('idea_id', id);
   const paths=(shots||[]).map(r=>r.img_url).filter(Boolean);
-  if(paths.length) await sb.storage.from(BUCKET).remove(paths);
-  const { error } = await sb.from('ideas').delete().eq('id', id);   // 사진 행은 FK cascade
+  if(paths.length) await db().storage.from(BUCKET).remove(paths);
+  const { error } = await db().from('ideas').delete().eq('id', id);   // 사진 행은 FK cascade
   if(error) throw error;
 }
 
@@ -6488,7 +6654,7 @@ async function toggleGoalMonth(id){
   const b=books.find(x=>x.id===id); if(!b) return;
   const on=b.goalMonth!==localMonth();
   b.goalMonth=on?localMonth():'';
-  if(sb&&currentUserId){
+  if(hasShelf()){
     const {error}=await Store.updateBook(id,{goal_month:b.goalMonth});
     if(error){ b.goalMonth=on?'':localMonth(); showToast('저장 실패: '+error.message); return; }
   }
@@ -6559,7 +6725,7 @@ function tourBuild(steps){
   }).filter(Boolean);
 }
 function tourMaybeStart(){
-  if(tourAsked || !currentUserId || state.mode!=='library') return;
+  if(tourAsked || !hasShelf() || state.mode!=='library') return;
   try{ if(localStorage.getItem(TOUR_KEY)) { tourAsked=true; return; } }catch(e){ tourAsked=true; return; }
   tourAsked=true;
   setTimeout(()=>{
@@ -6662,7 +6828,7 @@ function featureTour(name, force){
 document.addEventListener('click',e=>{ const b=e.target.closest('.ft-help'); if(!b) return; e.stopPropagation(); featureTour(b.dataset.ft, true); });
 /* 창이 열릴 때 그 창의 첫 안내를 확인 (로그인 상태에서만) */
 const _openBase=open;
-open=function(id){ _openBase(id); if(!currentUserId) return; for(const n in FEATURE_TOURS){ if(FEATURE_TOURS[n].ov===id){ featureTour(n,false); break; } } };
+open=function(id){ _openBase(id); if(!hasShelf()) return; for(const n in FEATURE_TOURS){ if(FEATURE_TOURS[n].ov===id){ featureTour(n,false); break; } } };
 /* ---------- iOS 앱 메뉴 (오른쪽 위 ☰) ----------
    첫 화면에 늘어놓던 목표·이달 목표·이번 주·산책·결산, 내보내기·불러오기, 다크 모드·로그아웃을 한곳에 모아요.
    웹 화면은 바뀌지 않아요(.ob-app에서만 보임). */
@@ -6691,6 +6857,7 @@ function openAppMenu(){
   h+=it('export','📤','기록 내보내기','파일로 백업');
   h+=it('import','📥','기록 불러오기','백업 파일에서');
   h+='</div><div class="am-sec">설정</div><div class="am-list">';
+  if(isLocal()) h+=it('join','☁️','가입하고 기기 연동하기','아이폰·아이패드·웹');
   if(currentUserId) h+=it('profile','👤','프로필', esc(((frState&&frState.profile)||{}).nickname||''));
   h+=it('theme', dark?'☀️':'🌙', dark?'라이트 모드로':'다크 모드로','');
   if(currentUserId) h+=it('logout','🚪','로그아웃','','danger');
@@ -6714,7 +6881,7 @@ function openAppMenu(){
       walk:()=>walkShelf(), review:()=>openReview(), export:()=>exportData(),
       homeedit:()=>{ if(state.mode!=='library') setMode('library'); openShelfEdit(); }, tour:()=>{ if(state.mode!=='library') setMode('library'); setTimeout(()=>tourStart(true),250); },
       import:()=>document.getElementById('fileIn').click(), theme:()=>toggleTheme(),
-      logout:()=>doLogout(), delete:()=>{ const o=document.getElementById('acctDelOpen'); if(o) o.click(); }
+      logout:()=>doLogout(), join:()=>openJoin(), delete:()=>{ const o=document.getElementById('acctDelOpen'); if(o) o.click(); }
     }[a];
     if(run){ try{ run(); }catch(err){ console.warn('menu', err); } }
   });
@@ -6768,7 +6935,7 @@ function readLocalLayout(){ try{ const t=localStorage.getItem(SHELF_LAYOUT_LS); 
 async function loadShelfLayout(){
   const local=readLocalLayout();
   shelfLayout=local||cleanLayout(null);
-  if(!sb||!currentUserId) return;
+  if(!hasShelf()) return;
   try{
     const { data, error } = await Store.loadShelfLayout();
     if(error){ shelfLayoutCloud=false; console.warn('shelf_layouts 표가 없어 선반 배치는 이 기기에만 저장돼요', error.message); return; }
@@ -6780,7 +6947,7 @@ async function loadShelfLayout(){
 let layoutSaveTimer=null;
 function saveShelfLayout(){
   try{ localStorage.setItem(SHELF_LAYOUT_LS, JSON.stringify(shelfLayout)); }catch(e){}
-  if(!sb||!currentUserId||!shelfLayoutCloud) return;
+  if(!hasShelf()||!shelfLayoutCloud) return;
   clearTimeout(layoutSaveTimer);
   layoutSaveTimer=setTimeout(async ()=>{
     try{
@@ -6963,7 +7130,7 @@ async function togglePin(id){
   const b=books.find(x=>x.id===id); if(!b) return;
   const prev=b.pinnedAt||null;
   b.pinnedAt=prev?null:new Date().toISOString();
-  if(sb&&currentUserId){
+  if(hasShelf()){
     const {error}=await Store.updateBook(id,{pinned_at:b.pinnedAt});
     if(error){
       b.pinnedAt=prev;
@@ -7857,6 +8024,10 @@ function showAuthForm(){
   document.getElementById('authNewPw').classList.add('hide');
   document.getElementById('authForm').classList.remove('hide');
 }
+/* 로그인 없이: 처음이면 기기 책장 열기, 이미 기기 책장을 쓰는 중이면 창만 닫기 */
+document.getElementById('authLocal').onclick=()=>{ if(isLocal()){ hideGate(); } else { landingDismissed=true; enterLocal(); } };
+document.getElementById('localBarJoin').onclick=()=>openJoin();
+document.getElementById('localBarX').onclick=()=>{ try{ localStorage.setItem(LOCAL_BAR_KEY, String(Math.max(1,books.length))); }catch(e){} localBarRender(); };
 function setAuthMode(m){
   authMode=m;
   const pwField=document.getElementById('authPwField');
@@ -8087,6 +8258,7 @@ function dismissLanding(){                        // '시작하기' → 기존 �
 function initLanding(){
   if(landingInited) return; landingInited=true;
   document.querySelectorAll('#lp [data-lpcta]').forEach(b=>b.addEventListener('click', dismissLanding));
+  document.querySelectorAll('#lp [data-lplocal]').forEach(b=>b.addEventListener('click', ()=>{ track('start_click'); enterLocal(); }));
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const reveals = document.querySelectorAll('#lp .lp-reveal');
   if(!reduce && 'IntersectionObserver' in window){
@@ -8102,6 +8274,7 @@ function initLanding(){
 }
 async function enterApp(session){
   if(session){
+    storeMode='cloud'; localBarRender();
     hideLanding();                              // 로그인 상태면 소개 화면은 건너뜀
     if(bootedUser===session.user.id){ hideGate(); return; }  // 이미 이 사용자로 진입함(토큰 갱신 등)
     bootedUser=session.user.id; currentUserId=session.user.id;
@@ -8112,6 +8285,8 @@ async function enterApp(session){
     if(ok){ hideGate(); checkVisitStreak(); track('app_open'); frHandleInvite(); frRefreshBadge(); frCheckMonthly(); obWidgetSync(); obAfterLoad(); } else showLoadError();
   } else {
     bootedUser=null; currentUserId=null;
+    if(!recoveryMode && localFlagOn()){ enterLocal(); return; }   // 로그인 없이 쓰던 기기 → 기기 책장으로
+    storeMode='cloud'; localBarRender();
     books=[]; reactions={}; goals={};
     if(recoveryMode || landingDismissed){ showAuthForm(); showGate(); }
     else { showLanding(); }                     // 처음 방문(비로그인) → 소개 화면

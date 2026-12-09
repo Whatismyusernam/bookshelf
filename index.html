@@ -1143,6 +1143,10 @@ if(window.OB_IS_APP){
 #lp .lp-brand span{color:var(--muted);font-size:12px;margin-left:1px;font-weight:400}
 #lp .lp-navcta{margin-left:auto;padding:9px 18px;border-radius:10px;background:var(--ink);color:#fff;font-size:14px;font-weight:500;border:none;cursor:pointer;transition:.16s}
 #lp .lp-navcta:hover{background:#0F1A30}
+#lp .lp-navlogin{margin-left:auto;padding:9px 14px;border-radius:10px;background:transparent;color:var(--ink);font-size:14px;font-weight:500;border:1px solid var(--line);cursor:pointer}
+#lp .lp-navlogin:hover{border-color:var(--ink)}
+#lp .lp-navlogin + .lp-navcta{margin-left:8px}
+@media (max-width:420px){ #lp .lp-navlogin,#lp .lp-navcta{padding:8px 11px;font-size:13px} #lp .lp-brand b span{display:none} }
 
 #lp .lp-hero{position:relative;padding:78px 0 84px;overflow:hidden}
 #lp .lp-hero::before{content:"";position:absolute;inset:0;background:radial-gradient(1100px 460px at 78% -8%, var(--paper-3), transparent 60%);z-index:0}
@@ -1695,7 +1699,8 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
   <div class="lp-nav">
     <div class="lp-nav-in">
       <div class="lp-brand"><span class="lp-seal">冊</span><b>오버북<span> · 책을 기록하다</span></b></div>
-      <button type="button" class="lp-navcta" data-lpcta>로그인</button>
+      <button type="button" class="lp-navlogin" data-lpcta>로그인</button>
+      <button type="button" class="lp-navcta" data-lplocal>바로 시작하기</button>
     </div>
   </div>
 

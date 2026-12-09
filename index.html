@@ -2789,7 +2789,7 @@ async function signShots(allShots){
   if(error){ console.warn('sign failed', error); showToast('사진을 불러오지 못했어요 (사진이 삭제된 건 아니에요) — 새로고침 해주세요'); return; }
   (data||[]).forEach((d,i)=>{ if(d && d.signedUrl) withPath[i].img=d.signedUrl; });
 }
-async function cloudLoad(){
+async function cloudLoadImpl(){
   const { data:bookRows, error:be } = await sb.from('books').select('*').order('created_at',{ascending:true});
   if(be) throw be;
   const { data:shotRows, error:se } = await sb.from('quote_shots').select('*').order('created_at',{ascending:true});
@@ -2872,7 +2872,7 @@ function obHwFavApply(b){
   if(!obHwFavPending.size || !b || !Array.isArray(b.quoteShots)) return;
   b.quoteShots.forEach(sh=>{ if(obHwFavPending.has(sh.id)){ obHwFavPending.delete(sh.id); if(!shotFav(b.id, sh.id)) toggleShotFav(b.id, sh.id); } });
 }
-async function cloudSaveBook(b){
+async function cloudSaveBookImpl(b){
   obHwFavApply(b);
   const row=toRow(b);
   let { error } = await sb.from('books').upsert(row, { onConflict:'id' });
@@ -2904,7 +2904,7 @@ async function cloudSaveBook(b){
   if(error) throw error;
   await syncShots(b);
 }
-async function cloudDeleteBook(id){
+async function cloudDeleteBookImpl(id){
   // 사진 파일은 cascade로 안 지워지므로 Storage에서 먼저 삭제
   const { data:shots } = await sb.from('quote_shots').select('img_url').eq('book_id', id);
   const paths=(shots||[]).map(r=>r.img_url).filter(Boolean);
@@ -2912,7 +2912,7 @@ async function cloudDeleteBook(id){
   const { error } = await sb.from('books').delete().eq('id', id); // 행(사진·반응)은 FK cascade
   if(error) throw error;
 }
-async function cloudSaveReaction(bookId, hash, value){
+async function cloudSaveReactionImpl(bookId, hash, value){
   try{
     if(value===0){
       await sb.from('reactions').delete().eq('book_id', bookId).eq('passage_hash', hash);
@@ -2924,6 +2924,38 @@ async function cloudSaveReaction(bookId, hash, value){
     }
   }catch(e){ console.warn('reaction save failed', e); }
 }
+/* ---------- 저장소(Store) ----------
+   책·사진·아이디어·기록을 어디에 저장할지 이 한 겹에서 정해요.
+   지금은 서버(CloudStore)뿐이고, '로그인 없이 쓰기'(기기 저장, LocalStore)를 붙일 자리예요.
+   화면 코드는 Store.xxx 또는 아래 cloudXxx 이름만 부르고, sb.from(...)으로 직접 저장하지 않아요.
+   각 메서드는 예전 코드와 같은 모양({data, error} 또는 throw)으로 돌려줘요. */
+var CloudStore={
+  kind:'cloud',
+  load:()=>cloudLoadImpl(),
+  saveBook:(b)=>cloudSaveBookImpl(b),
+  deleteBook:(id)=>cloudDeleteBookImpl(id),
+  saveReaction:(bookId,hash,value)=>cloudSaveReactionImpl(bookId,hash,value),
+  saveGoal:(year,count)=>cloudSaveGoalImpl(year,count),
+  saveIdea:(...a)=>cloudSaveIdeaImpl(...a),
+  deleteIdea:(...a)=>cloudDeleteIdeaImpl(...a),
+  updateBook:(id,patch)=>sb.from('books').update(patch).eq('id', id),
+  updateIdea:(id,patch)=>sb.from('ideas').update(patch).eq('id', id),
+  loadReadLogs:(since)=>sb.from('reading_logs').select('k,day,kind,book_id,page').gte('day', since).order('day',{ascending:false}),
+  saveReadLog:(row)=>sb.from('reading_logs').upsert({ user_id:currentUserId, ...row }, { onConflict:'user_id,k' }),
+  loadHabitSettings:()=>sb.from('habit_settings').select('*').maybeSingle(),
+  saveHabitSettings:(row)=>sb.from('habit_settings').upsert({ user_id:currentUserId, ...row }, { onConflict:'user_id' }),
+  loadShelfLayout:()=>sb.from('shelf_layouts').select('layout').eq('user_id', currentUserId).maybeSingle(),
+  saveShelfLayout:(layout)=>sb.from('shelf_layouts').upsert({ user_id:currentUserId, layout, updated_at:new Date().toISOString() }, { onConflict:'user_id' })
+};
+var Store=CloudStore;
+function cloudLoad(){ return Store.load(); }
+function cloudSaveBook(b){ return Store.saveBook(b); }
+function cloudDeleteBook(id){ return Store.deleteBook(id); }
+function cloudSaveReaction(bookId,hash,value){ return Store.saveReaction(bookId,hash,value); }
+function cloudSaveGoal(year,count){ return Store.saveGoal(year,count); }
+function cloudSaveIdea(...a){ return Store.saveIdea(...a); }
+function cloudDeleteIdea(...a){ return Store.deleteIdea(...a); }
+
 async function bootWithData(){
   try{ await cloudLoad(); render(); return true; }
   catch(e){
@@ -3867,7 +3899,7 @@ async function exportBookCard(b){
 }
 
 /* ---------- 연간 목표 (진행 링) ---------- */
-async function cloudSaveGoal(year, count){
+async function cloudSaveGoalImpl(year, count){
   if(count>0){
     const { error } = await sb.from('yearly_goals').upsert({ user_id:currentUserId, year, count }, { onConflict:'user_id,year' });
     if(error) throw error;
@@ -4423,11 +4455,10 @@ async function loadHabit(){
   readLogs=[]; habit={ target:3, prev:3, from:'' };
   if(!habitOn()) return;
   try{
-    const { data, error } = await sb.from('reading_logs').select('k,day,kind,book_id,page')
-      .gte('day', addDays(localDay(),-400)).order('day',{ascending:false});
+    const { data, error } = await Store.loadReadLogs(addDays(localDay(),-400));
     if(error) console.warn('reading_logs load skipped', error);   // 테이블 미생성 시에도 앱은 정상 동작
     else readLogs=(data||[]).map(r=>({ k:r.k, day:String(r.day).slice(0,10), kind:r.kind, bookId:r.book_id||null, page:r.page }));
-    const { data:hs, error:he } = await sb.from('habit_settings').select('*').maybeSingle();
+    const { data:hs, error:he } = await Store.loadHabitSettings();
     if(!he && hs) habit={ target:hs.week_target||3, prev:hs.prev_target||hs.week_target||3, from:hs.target_from?String(hs.target_from).slice(0,10):'' };
   }catch(e){ console.warn('habit load skipped', e); }
 }
@@ -4446,7 +4477,7 @@ async function logActivity(kind, bookId, opts){
   if(!opts.quiet){ if(!before.thisDone && after.thisDone) obHaptic('success'); else if(isNew && kind==='read') obHaptic('light'); }
   try{
     if(sb && currentUserId){
-      const { error } = await sb.from('reading_logs').upsert({ user_id:currentUserId, k, day, kind, book_id:bookId||null, page:l.page }, { onConflict:'user_id,k' });
+      const { error } = await Store.saveReadLog({ k, day, kind, book_id:bookId||null, page:l.page });
       if(error) console.warn('reading log skipped', error);
     }
   }catch(e){ console.warn('reading log skipped', e); }
@@ -4545,7 +4576,7 @@ async function saveHabitTarget(){
   close('habitOverlay'); render(); obNotifSync();
   showToast(`다음 주부터 주 ${n}일 목표예요`);
   try{
-    const { error } = await sb.from('habit_settings').upsert({ user_id:currentUserId, week_target:n, prev_target:cur, target_from:habit.from, updated_at:new Date().toISOString() }, { onConflict:'user_id' });
+    const { error } = await Store.saveHabitSettings({ week_target:n, prev_target:cur, target_from:habit.from, updated_at:new Date().toISOString() });
     if(error) throw error;
   }catch(e){ console.warn(e); showToast('목표 저장 실패 — 인터넷 연결을 확인하세요'); }
 }
@@ -6007,7 +6038,7 @@ async function cycleIdeaStatus(id){
   else showToast(IDEA_STATUS[next].ic+' '+IDEA_STATUS[next].label+'(으)로 바꿨어요');
   // 상태만 바꾸는 가벼운 저장 — 수정일(updated_at)은 건드리지 않음
   try{
-    const { error } = await sb.from('ideas').update({ status:next }).eq('id', id);
+    const { error } = await Store.updateIdea(id, { status:next });
     if(error){
       if(/status/i.test(error.message||'')) showToast('상태는 클라우드 미저장 — ideas 테이블에 status 열을 추가해 주세요');
       else throw error;
@@ -6038,7 +6069,7 @@ async function saveRetro(){
   render(); showToast(t?'실행 회고를 남겼어요 ✅':'✅ 실행됨으로 바꿨어요');
   if(state.detailId && document.getElementById('detailOverlay').classList.contains('show')) openDetail(state.detailId);
   try{
-    const { error } = await sb.from('ideas').update({ retro:t }).eq('id', retroTargetId);
+    const { error } = await Store.updateIdea(retroTargetId, { retro:t });
     if(error){
       if(/retro/i.test(error.message||'')) showToast('회고는 클라우드 미저장 — ideas 테이블에 retro 열을 추가해 주세요');
       else throw error;
@@ -6054,7 +6085,7 @@ async function togglePinIdea(id){
   render(); showToast(n.pinned?'맨 위에 고정했어요':'고정을 해제했어요');
   // 고정만 바꾸는 가벼운 저장 — 수정일(updated_at)은 건드리지 않음
   try{
-    const { error } = await sb.from('ideas').update({ pinned:n.pinned }).eq('id', id);
+    const { error } = await Store.updateIdea(id, { pinned:n.pinned });
     if(error){
       if(/pinned/i.test(error.message||'')) showToast('고정은 클라우드 미저장 — ideas 테이블에 pinned 열을 추가해 주세요');
       else throw error;
@@ -6138,7 +6169,7 @@ async function removeIdea(){
   try{ await cloudDeleteIdea(id); }catch(e){ console.warn(e); }
 }
 /* 아이디어 클라우드 동기화 (books의 cloudSaveBook/syncShots와 동일 패턴) */
-async function cloudSaveIdea(n){
+async function cloudSaveIdeaImpl(n){
   const row={ id:n.id, user_id:currentUserId,
     created_at:n.createdAt?new Date(n.createdAt).toISOString():new Date().toISOString(),
     updated_at:new Date().toISOString(),
@@ -6183,7 +6214,7 @@ async function cloudSaveIdea(n){
     if(pe) throw pe;
   }
 }
-async function cloudDeleteIdea(id){
+async function cloudDeleteIdeaImpl(id){
   const { data:shots } = await sb.from('idea_shots').select('img_url').eq('idea_id', id);
   const paths=(shots||[]).map(r=>r.img_url).filter(Boolean);
   if(paths.length) await sb.storage.from(BUCKET).remove(paths);
@@ -6458,7 +6489,7 @@ async function toggleGoalMonth(id){
   const on=b.goalMonth!==localMonth();
   b.goalMonth=on?localMonth():'';
   if(sb&&currentUserId){
-    const {error}=await sb.from('books').update({goal_month:b.goalMonth}).eq('id',id);
+    const {error}=await Store.updateBook(id,{goal_month:b.goalMonth});
     if(error){ b.goalMonth=on?'':localMonth(); showToast('저장 실패: '+error.message); return; }
   }
   showToast(on?'이달의 목표에 담았어요 📌':'이달의 목표에서 뺐어요');
@@ -6739,7 +6770,7 @@ async function loadShelfLayout(){
   shelfLayout=local||cleanLayout(null);
   if(!sb||!currentUserId) return;
   try{
-    const { data, error } = await sb.from('shelf_layouts').select('layout').eq('user_id', currentUserId).maybeSingle();
+    const { data, error } = await Store.loadShelfLayout();
     if(error){ shelfLayoutCloud=false; console.warn('shelf_layouts 표가 없어 선반 배치는 이 기기에만 저장돼요', error.message); return; }
     shelfLayoutCloud=true;
     if(data && data.layout) shelfLayout=cleanLayout(data.layout);
@@ -6753,7 +6784,7 @@ function saveShelfLayout(){
   clearTimeout(layoutSaveTimer);
   layoutSaveTimer=setTimeout(async ()=>{
     try{
-      const { error } = await sb.from('shelf_layouts').upsert({ user_id:currentUserId, layout:shelfLayout, updated_at:new Date().toISOString() }, { onConflict:'user_id' });
+      const { error } = await Store.saveShelfLayout(shelfLayout);
       if(error){ console.warn('선반 배치 저장 실패', error.message); showToast('선반 배치를 계정에 저장하지 못했어요 — 이 기기에는 저장됐어요'); }
     }catch(e){}
   },500);
@@ -6933,7 +6964,7 @@ async function togglePin(id){
   const prev=b.pinnedAt||null;
   b.pinnedAt=prev?null:new Date().toISOString();
   if(sb&&currentUserId){
-    const {error}=await sb.from('books').update({pinned_at:b.pinnedAt}).eq('id',id);
+    const {error}=await Store.updateBook(id,{pinned_at:b.pinnedAt});
     if(error){
       b.pinnedAt=prev;
       showToast(/pinned_at/.test(error.message||'')?'앞에 두기를 쓰려면 Supabase에서 분류·선반 SQL을 먼저 실행해 주세요':'저장 실패: '+error.message);

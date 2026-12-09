@@ -2101,6 +2101,13 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
 <input type="file" id="fileIn" class="file-in" accept="application/json">
 
 <!-- Edit / Add modal -->
+<div class="overlay" id="migrateOverlay">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-head"><h2>이 기기의 기록을 합칠까요?</h2></div>
+    <div class="modal-body"><p id="migText" style="font-size:14px;line-height:1.65;margin:0"></p></div>
+    <div class="modal-foot"><button class="btn" id="migLater">나중에</button><button class="btn primary" id="migGo">합치기</button></div>
+  </div>
+</div>
 <div class="overlay" id="editOverlay">
   <div class="modal">
     <div class="modal-head">
@@ -3099,6 +3106,93 @@ function localBarRender(){
   const reopen = marks.some(k=>n>=k && closedAt<k);
   el.classList.toggle('hide', closedAt>0 && !reopen);
   const c=document.getElementById('localBarCount'); if(c) c.textContent = n ? `책 ${n}권이 ` : '';
+}
+
+/* ---------- 4단계: 가입·로그인할 때 이 기기의 기록을 계정으로 옮기기 ----------
+   - 계정이 비어 있으면 묻지 않고 옮기고, 이미 책이 있으면 '합칠까요?'를 물어요.
+   - 같은 책(같은 id, 같은 ISBN, 또는 같은 제목+저자)은 하나로 합치고 구절·메모·사진을 더해요.
+   - 한 건씩 옮기며 진행 상황을 보여 주고, 끝까지 성공해야 '옮김'으로 표시해요.
+     중간에 끊기면 기기 기록은 그대로 남고, 다음 로그인 때 이어서 옮겨요(이미 옮긴 건 건너뜀).
+   - 옮긴 뒤 기기 사본은 30일 동안 남겨 두었다가 지워요. */
+const LOCAL_MOVED_AT='ob_local_moved_at';
+function migAsk(nBooks, nCloud){
+  return new Promise(res=>{
+    document.getElementById('migText').innerHTML=`이 기기에 <b>책 ${nBooks}권</b>이 저장돼 있어요. 계정에 있는 책 ${nCloud}권과 합칠까요?<br><span style="font-size:12.5px;color:var(--muted)">같은 책은 하나로 합치고 구절·메모·사진을 더해요. '나중에'를 고르면 기기 기록은 그대로 두고, 다음에 로그인할 때 다시 물어볼게요.</span>`;
+    const done=v=>{ close('migrateOverlay'); res(v); };
+    document.getElementById('migGo').onclick=()=>done(true);
+    document.getElementById('migLater').onclick=()=>done(false);
+    open('migrateOverlay');
+  });
+}
+const migNorm=s=>String(s||'').toLowerCase().replace(/\s+/g,'').replace(/[^\p{L}\p{N}]/gu,'');
+async function migrateLocalToAccount(){
+  const d=await localDb.dump();
+  if(!d.books.length && !d.ideas.length && !d.reading_logs.length){ leaveLocalFlag(); return { moved:0 }; }
+  if(books.length && d.books.length){ hideGate(); if(!(await migAsk(d.books.length, books.length))) return { later:true }; }
+  const ld=document.getElementById('authLoading');
+  document.getElementById('authForm').classList.add('hide'); ld.classList.remove('hide'); showGate();
+  const say=t=>{ ld.textContent=t; };
+  let fail=0;
+  const shotOf=async r=>({ id:r.id, text:r.ocr_text||'', path:'', img: r.img || (r.img_url ? await localDb.file(r.img_url) : '') || '' });
+  const byBook={}; for(const r of d.quote_shots) (byBook[r.book_id]=byBook[r.book_id]||[]).push(r);
+  const idMap={};                                              // 기기 책 id → 계정 책 id
+  const findSame=lb=>books.find(b=>b.id===lb.id)
+    || (lb.isbn ? books.find(b=>b.isbn && b.isbn===lb.isbn) : null)
+    || books.find(b=>migNorm(b.title)===migNorm(lb.title) && migNorm(b.author)===migNorm(lb.author) && migNorm(lb.title));
+  let i=0;
+  for(const r of d.books){
+    i++; say(`기록 옮기는 중… 책 ${d.books.length}권 중 ${i}권`);
+    try{
+      const shots=[]; for(const sr of (byBook[r.id]||[])){ const sh=await shotOf(sr); if(sh.img) shots.push(sh); }
+      const lb=fromRow(r, shots);
+      const same=findSame(lb);
+      if(same){
+        idMap[lb.id]=same.id;
+        const have=new Set((same.quoteShots||[]).map(s=>s.id));
+        lb.quoteShots.forEach(s=>{ if(!have.has(s.id)) (same.quoteShots=same.quoteShots||[]).push(s); });
+        ['oneliner','key','quote','note','coverUrl','publisher','year','date','dateStart','isbn'].forEach(k=>{ if(!same[k] && lb[k]) same[k]=lb[k]; });
+        if(!same.rate && lb.rate) same.rate=lb.rate;
+        same.tags=[...new Set([...(same.tags||[]), ...(lb.tags||[])])];
+        if(same!==lb) await cloudSaveBook(same);
+      } else {
+        idMap[lb.id]=lb.id;
+        await cloudSaveBook(lb); books.push(lb);
+      }
+    }catch(e){ console.warn('옮기기 실패(책)', r.id, e); fail++; }
+  }
+  say('기록 옮기는 중… 구절 반응·목표');
+  for(const r of d.reactions){ try{ await cloudSaveReaction(idMap[r.book_id]||r.book_id, r.passage_hash, r.value); }catch(e){ fail++; } }
+  for(const r of d.yearly_goals){ try{ if(!goals[r.year] && r.count>0) await cloudSaveGoal(r.year, r.count); }catch(e){ fail++; } }
+  say('기록 옮기는 중… 아이디어');
+  const iByIdea={}; for(const r of d.idea_shots) (iByIdea[r.idea_id]=iByIdea[r.idea_id]||[]).push(r);
+  const haveIdeas=new Set(ideas.map(n=>n.id));
+  for(const r of d.ideas){
+    if(haveIdeas.has(r.id)) continue;
+    try{
+      const shots=[]; for(const sr of (iByIdea[r.id]||[])){ const sh=await shotOf(sr); if(sh.img) shots.push(sh); }
+      const n={ id:r.id, createdAt:r.created_at?Date.parse(r.created_at):Date.now(), updatedAt:r.updated_at?Date.parse(r.updated_at):Date.now(),
+        title:r.title||'', body:r.body||'', tags:r.tags||[], bookId:r.book_id?(idMap[r.book_id]||r.book_id):null, page:(r.page>0?r.page:null),
+        pinned:!!r.pinned, status:r.status||'seed', retro:r.retro||'', shots };
+      await cloudSaveIdea(n);
+    }catch(e){ console.warn('옮기기 실패(아이디어)', r.id, e); fail++; }
+  }
+  say('기록 옮기는 중… 읽은 날 기록');
+  for(const r of d.reading_logs){
+    try{ const bid=r.book_id?(idMap[r.book_id]||r.book_id):null; const k=r.day+'|'+r.kind+'|'+(bid||'');
+      const { error }=await Store.saveReadLog({ k, day:r.day, kind:r.kind, book_id:bid, page:r.page??null }); if(error) throw error; }
+    catch(e){ fail++; }
+  }
+  try{ const hs=d.habit_settings[0]; if(hs){ const { data }=await Store.loadHabitSettings(); if(!data){ const { user_id, ...rest }=hs; await Store.saveHabitSettings(rest); } } }catch(e){}
+  if(fail){ return { moved:d.books.length, fail }; }
+  leaveLocalFlag();
+  try{ localStorage.setItem(LOCAL_MOVED_AT, String(Date.now())); localStorage.removeItem(LOCAL_BAR_KEY); }catch(e){}
+  return { moved:d.books.length };
+}
+/* 옮긴 지 30일이 지난 기기 사본 정리 */
+async function localCleanupIfOld(){
+  let at=0; try{ at=+(localStorage.getItem(LOCAL_MOVED_AT)||0); }catch(e){}
+  if(!at || localFlagOn() || Date.now()-at < 30*864e5) return;
+  try{ await localDb.wipe(); localStorage.removeItem(LOCAL_MOVED_AT); }catch(e){}
 }
 
 /* ---------- 저장소(Store) ----------
@@ -8300,7 +8394,14 @@ async function enterApp(session){
     document.getElementById('authForm').classList.add('hide');
     const ld=document.getElementById('authLoading'); ld.classList.remove('hide'); ld.textContent='책장을 불러오는 중…';
     showGate();
-    const ok=await bootWithData();
+    let ok=await bootWithData();
+    if(ok && localFlagOn()){                    // 로그인 없이 쓰던 기기에서 가입·로그인 → 기기 기록 옮기기
+      try{
+        const r=await migrateLocalToAccount();
+        if(r.moved && !r.later){ ld.textContent='책장을 다시 불러오는 중…'; ok=await bootWithData();
+          setTimeout(()=>showToast(r.fail?`일부 기록을 옮기지 못했어요 — 다음 로그인 때 이어서 옮겨요`:`이 기기의 책 ${r.moved}권을 계정으로 옮겼어요`),400); }
+      }catch(e){ console.warn('migrate failed', e); showToast('기록을 옮기지 못했어요 — 기기 기록은 그대로 있어요. 다음 로그인 때 다시 시도해요'); }
+    } else if(ok){ localCleanupIfOld(); }
     if(ok){ hideGate(); checkVisitStreak(); track('app_open'); frHandleInvite(); frRefreshBadge(); frCheckMonthly(); obWidgetSync(); obAfterLoad(); } else showLoadError();
   } else {
     bootedUser=null; currentUserId=null;

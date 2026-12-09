@@ -1162,6 +1162,10 @@ if(window.OB_IS_APP){
 .auth-local{text-align:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 .auth-local button{background:none;border:1px solid var(--line);border-radius:10px;padding:9px 16px;font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer}
 .auth-local-note{font-size:11.5px;color:var(--muted);margin-top:6px}
+.fr-join{text-align:center;padding:34px 20px 28px;margin:14px 0;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.fr-join .fj-ic{font-size:34px}
+.fr-join h3{font-family:var(--serif);font-size:18px;margin:10px 0 8px}
+.fr-join p{font-size:13px;color:var(--muted);line-height:1.6;margin:0 auto 16px;max-width:420px}
 .local-bar{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:9px 12px;border:1px dashed var(--seal-soft,#c5d6ec);border-radius:10px;background:var(--surface);font-size:12.5px;color:var(--ink);line-height:1.45}
 .local-bar span{flex:1;min-width:0}
 .local-bar .lb-join{flex:none;border:0;border-radius:8px;background:var(--seal);color:#fff;padding:6px 11px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
@@ -2001,6 +2005,12 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
   <div class="ad-slot hide" id="adBottom"></div>
 
   <div id="friendsView" class="hide">
+    <div class="fr-join hide" id="frJoin">
+      <div class="fj-ic">👥</div>
+      <h3>친구와 책장을 나누려면 가입이 필요해요</h3>
+      <p>친구 맺기, 책 추천, 이달의 랭킹은 서로의 기록이 서버에 있어야 볼 수 있어요. 가입하면 지금 이 기기의 기록이 그대로 옮겨지고, 아이폰·아이패드·웹에서도 함께 볼 수 있어요.</p>
+      <button type="button" class="btn primary" id="frJoinBtn">가입하고 친구 기능 쓰기</button>
+    </div>
     <div class="fr-loading" id="frLoading">불러오는 중…</div>
 
     <div class="fr-sec hide" id="frProfileSec">
@@ -3081,6 +3091,8 @@ function localFlagOn(){ try{ return localStorage.getItem(LOCAL_FLAG)==='1'; }cat
 const LOCAL_BAR_KEY='ob_localbar_closed_at';
 function localBarRender(){
   const el=document.getElementById('localBar'); if(!el) return;
+  const del=document.getElementById('acctDelOpen');
+  if(del){ del.style.display=isLocal()?'none':''; const prev=del.previousSibling; if(prev && prev.nodeType===3 && /·\s*$/.test(prev.textContent)) prev.textContent=isLocal()?prev.textContent.replace(/\s*·\s*$/,' '):prev.textContent; }
   if(!isLocal()){ el.classList.add('hide'); return; }
   let closedAt=0; try{ closedAt=+(localStorage.getItem(LOCAL_BAR_KEY)||0); }catch(e){}
   const n=books.length, marks=[5,10,20,40];
@@ -5919,7 +5931,7 @@ function openEdit(id){
   document.getElementById('deleteBtn').classList.toggle('hide',!id);
   document.getElementById('qInput').value=''; document.getElementById('lkResults').innerHTML=''; lkResults=[];
   setQNote('표지·저자·출판사·출간연도를 자동으로 채웁니다. 인터넷 연결 필요.',false);
-  document.getElementById('aiInput').value=''; setAiNote('제목만 적어도 됩니다. 입력한 내용은 Google Gemini로 보내 요약해요.',false);
+  document.getElementById('aiInput').value=''; setAiNote(isLocal()?'AI 요약은 가입하면 하루 10회 쓸 수 있어요. 입력한 내용은 Google Gemini로 보내 요약해요.':'제목만 적어도 됩니다. 입력한 내용은 Google Gemini로 보내 요약해요.',false);
   const b=id?books.find(x=>x.id===id):null;
   document.getElementById('fTitle').value=b?.title||'';
   document.getElementById('fAuthor').value=b?.author||'';
@@ -6030,7 +6042,7 @@ async function aiSummarize(){
 ${raw||title}`;
   try{
     const { data:{ session } } = await sb.auth.getSession();
-    if(!session){ setAiNote('로그인 후 사용할 수 있는 기능입니다.',true); return; }
+    if(!session){ setAiNote('AI 요약은 가입하면 하루 10회 쓸 수 있어요.',false); openJoin('AI 요약은 가입한 분께 하루 10회까지 드려요. 지금까지의 기록은 계정으로 그대로 옮겨져요.'); return; }
     const res=await obFetch(SUPABASE_URL+'/functions/v1/ai-summarize',{
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},
@@ -6621,7 +6633,7 @@ function buildSharePayload(b){
 }
 async function shareBook(){
   const b=books.find(x=>x.id===state.detailId); if(!b) return;
-  if(!sb||!currentUserId){ showToast('로그인 상태에서만 공유할 수 있어요'); return; }
+  if(!sb||!currentUserId){ openJoin('공유 링크는 가입하면 만들 수 있어요. 지금까지의 기록은 계정으로 그대로 옮겨져요.'); return; }
   const abc='abcdefghijklmnopqrstuvwxyz0123456789';
   const id=Array.from(crypto.getRandomValues(new Uint8Array(10))).map(x=>abc[x%36]).join('');
   showToast('공유 링크 만드는 중…');
@@ -7302,7 +7314,13 @@ let frState={profile:null, rankMode:'year', ranking:[], week:[], recs:[], reqs:[
 function frUpdateBadge(){ frSetTabBadge((frState.reqCount||0)+(frState.recCount||0)); }
 async function renderFriends(){
   const view=document.getElementById('friendsView'); if(!view) return;
-  if(!sb||!currentUserId){ return; }
+  const fj=document.getElementById('frJoin');
+  if(!sb||!currentUserId){
+    if(fj) fj.classList.toggle('hide', !isLocal());
+    if(isLocal()){ frShowLoading(false); try{ frShowSections(false); }catch(e){} }
+    return;
+  }
+  if(fj) fj.classList.add('hide');
   if(frState.loaded){ frShowSections(true); return; }
   frShowLoading(true);
   const setup=document.getElementById('frSetup'); if(setup) setup.classList.add('hide');
@@ -7775,7 +7793,7 @@ async function frDismissRec(id){
 async function openRecommend(){
   const b=books.find(x=>x.id===state.detailId);
   if(!b){ showToast('책을 먼저 여세요'); return; }
-  if(!sb||!currentUserId){ showToast('로그인 후 이용할 수 있어요'); return; }
+  if(!sb||!currentUserId){ openJoin('친구에게 책을 추천하려면 가입이 필요해요. 지금까지의 기록은 계정으로 그대로 옮겨져요.'); return; }
   document.getElementById('recDlgBook').innerHTML=
     `<div class="cv" style="--cc:${catHex(b.cat)}">${b.coverUrl?`<img src="${esc(b.coverUrl)}" alt="">`:''}</div>`+
     `<div><div class="t">${esc(b.title||'(제목 없음)')}</div>${b.author?`<div class="a">${esc(b.author)}</div>`:''}</div>`;
@@ -8027,6 +8045,7 @@ function showAuthForm(){
 /* 로그인 없이: 처음이면 기기 책장 열기, 이미 기기 책장을 쓰는 중이면 창만 닫기 */
 document.getElementById('authLocal').onclick=()=>{ if(isLocal()){ hideGate(); } else { landingDismissed=true; enterLocal(); } };
 document.getElementById('localBarJoin').onclick=()=>openJoin();
+document.getElementById('frJoinBtn').onclick=()=>openJoin('가입하면 친구 기능을 쓸 수 있어요. 지금 이 기기의 기록은 그대로 옮겨져요.');
 document.getElementById('localBarX').onclick=()=>{ try{ localStorage.setItem(LOCAL_BAR_KEY, String(Math.max(1,books.length))); }catch(e){} localBarRender(); };
 function setAuthMode(m){
   authMode=m;

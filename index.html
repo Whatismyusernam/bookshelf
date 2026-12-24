@@ -1170,7 +1170,7 @@ if(window.OB_IS_APP){
 .fr-join .fj-ic{font-size:34px}
 .fr-join h3{font-family:var(--serif);font-size:18px;margin:10px 0 8px}
 .fr-join p{font-size:13px;color:var(--muted);line-height:1.6;margin:0 auto 16px;max-width:420px}
-.local-bar{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:9px 12px;border:1px dashed var(--seal-soft,#c5d6ec);border-radius:10px;background:var(--surface);font-size:12.5px;color:var(--ink);line-height:1.45}
+.local-bar{display:flex;align-items:center;gap:10px;margin:10px 0 14px;padding:9px 12px;border:1px dashed var(--seal-soft,#c5d6ec);border-radius:10px;background:var(--surface);font-size:12.5px;color:var(--ink);line-height:1.45}
 .local-bar span{flex:1;min-width:0}
 .local-bar .lb-sub{display:block;margin-top:3px;font-size:11.5px;color:var(--muted)}
 .local-bar .lb-sub button{background:none;border:0;padding:0;font:inherit;color:var(--seal);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
@@ -1561,6 +1561,22 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
 /* ── 책장 첫 화면: 분야별 선반 (새 오버북 앱처럼) ── */
 .home-shelves{margin-bottom:10px}
 .home-shelves.hide{display:none}
+.hw-goal{margin-top:12px;font-size:13px;color:var(--ink-soft);text-align:center}
+.homeweek .nx .nx-go{background:none;color:var(--seal);padding:0 8px}
+.nr-actions .nr-read{flex:2;width:auto;min-width:0;background:var(--seal);color:var(--on-accent);border-color:var(--seal);font-weight:600}
+.nr-actions .nr-read:hover{color:var(--on-accent)}
+.nr-actions .nr-read.on,.nr-actions .nr-read.on:hover{background:var(--surface);color:var(--seal);font-weight:500}
+.nr-actions button{min-height:40px;white-space:nowrap}
+.se-ib.se-w{width:auto;padding:0 11px;font-size:12.5px}
+.gl-row{display:flex;align-items:center;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
+.gl-row>div:first-child{flex:1;min-width:0}
+.gl-row strong{display:block;font-size:15px;color:var(--ink)}
+.gl-row small{font-size:12px;color:var(--muted)}
+.gl-row .se-ib{width:40px;height:40px;font-size:17px}
+.gl-n{min-width:68px;text-align:center;font-size:14px;color:var(--ink)}
+.gl-n b{font-family:var(--serif);font-size:22px;margin-right:2px}
+.gl-n span{color:var(--muted);font-size:13px}
+.sent-row{justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0}
 .hs-top{display:flex;align-items:center;justify-content:space-between;margin:2px 0 12px}
 .hs-title{font-family:var(--serif);font-size:15px;font-weight:600;color:var(--ink)}
 .hs-edit{font-size:12.5px;color:var(--seal);font-weight:500;padding:4px 2px;background:none;border:0;cursor:pointer}
@@ -1959,7 +1975,7 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
 </header>
 
 <main>
-  <div class="local-bar hide" id="localBar"><span><b id="localBarCount"></b>이 기기에만 저장돼 있어요 · 가입하면 아이폰·아이패드·웹에서 함께 보고, 기기를 바꿔도 안전해요<span class="lb-sub"><button type="button" id="localBarBackup">파일로 백업하기</button><span id="localBarHome" class="hide"> · Safari에서는 <b>홈 화면에 추가</b>해 두면 기록이 더 오래 안전해요</span></span></span><button type="button" class="lb-join" id="localBarJoin">가입하기</button><button type="button" class="lb-x" id="localBarX" aria-label="닫기">×</button></div>
+  <div class="local-bar hide" id="localBar"><span><b id="localBarCount"></b>이 기기에만 저장돼 있어요<span class="lb-sub"><button type="button" id="localBarBackup">파일로 백업하기</button><span id="localBarHome" class="hide"> · Safari에서는 <b>홈 화면에 추가</b>해 두면 기록이 더 오래 안전해요</span></span></span><button type="button" class="lb-join" id="localBarJoin">가입하기</button><button type="button" class="lb-x" id="localBarX" aria-label="닫기">×</button></div>
   <div id="libraryView">
     <section class="homerec hide" id="homeRec"></section>
     <section class="report hide" id="report"></section>
@@ -2219,7 +2235,7 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
           <button class="d-mi" id="dRecommend" role="menuitem">👍 친구에게 추천</button>
         </div>
         <div class="d-menu hide" id="dMoreMenu" role="menu">
-          <button class="d-mi" id="dPin" role="menuitem">📍 선반 앞에 두기</button>
+          <button class="d-mi" id="dPin" role="menuitem">📍 책장에 먼저 보이기</button>
           <button class="d-mi" id="dGoal" role="menuitem">📌 이달 목표</button>
         </div>
       </div>
@@ -2342,6 +2358,30 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
   </div>
 </div>
 
+<div class="overlay" id="goalOverlay">
+  <div class="modal quick" style="max-width:400px">
+    <div class="modal-head"><h2>독서 목표</h2><button class="x" data-glclose aria-label="닫기">×</button></div>
+    <div class="modal-body">
+      <div class="gl-row"><div><strong>한 달에</strong><small id="glMNow"></small></div><button type="button" class="se-ib" data-gl="m-1" aria-label="한 달 목표 줄이기">−</button><div class="gl-n" id="glM" aria-live="polite"></div><button type="button" class="se-ib" data-gl="m1" aria-label="한 달 목표 늘리기">＋</button></div>
+      <div class="gl-row"><div><strong>올해</strong><small id="glYNow"></small></div><button type="button" class="se-ib" data-gl="y-1" aria-label="올해 목표 줄이기">−</button><div class="gl-n" id="glY" aria-live="polite"></div><button type="button" class="se-ib" data-gl="y1" aria-label="올해 목표 늘리기">＋</button></div>
+      <p class="rd-hint" id="glHint"></p>
+      <p class="rd-hint">한 달 목표는 이 기기에만 저장돼요.</p>
+    </div>
+    <div class="modal-foot"><button class="btn" data-glclose>취소</button><button class="btn primary" id="glSave">저장</button></div>
+  </div>
+</div>
+<div class="overlay" id="pinOverlay">
+  <div class="modal quick" style="max-width:440px">
+    <div class="modal-head"><h2>먼저 보일 책</h2><button class="x" data-pinclose aria-label="닫기">×</button></div>
+    <div class="modal-body">
+      <p class="rd-hint" style="margin-top:0">고른 책은 ‘내 책장’ 맨 위 선반에 먼저 보여요.</p>
+      <div id="pinOn"></div>
+      <div class="field" style="margin:16px 0 10px"><input id="pinQ" type="text" placeholder="제목·저자로 찾기" aria-label="책 찾기"></div>
+      <div id="pinOff"></div>
+    </div>
+    <div class="modal-foot"><button class="btn primary" data-pinclose>완료</button></div>
+  </div>
+</div>
 <!-- Quick capture sheet (scoped to one book) -->
 <div class="overlay" id="monthGoalOverlay">
   <div class="modal quick">
@@ -2487,12 +2527,15 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
   <div class="modal quick" style="max-width:400px">
     <div class="modal-head">
       <button type="button" class="ft-help" data-ft="notif" aria-label="독서 알림 사용 안내">?</button>
-      <h2>독서 알림</h2>
+      <h2>알림</h2>
       <button class="x" data-ntclose>×</button>
     </div>
     <div class="modal-body">
       <div class="field" id="hbNotifBox">
-                <div class="hb-nt-row">
+        <p class="nt-pv-h" style="margin-top:0">내가 남긴 문장</p>
+        <div id="sentRows"></div>
+        <p class="nt-pv-h" style="margin-top:22px">독서 알림</p>
+        <div class="hb-nt-row" id="hbNotifRow">
           <label class="hb-nt" for="hbNotifOn"><input type="checkbox" id="hbNotifOn"> 알림 받기</label>
           <input type="time" id="hbNotifTime" value="21:00" aria-label="알림 시각" disabled>
         </div>
@@ -4021,9 +4064,10 @@ function renderYearEndBanner(show){
   const Y=yearEndCardYear();
   let closed=false; try{ closed=localStorage.getItem('ob_ye_closed')===String(Y); }catch(e){}
   const n=Y?doneOfYear(Y).length:0;
-  if(!show || !Y || closed || n===0){ el.classList.add('hide'); el.innerHTML=''; return; }
+  const lb=document.getElementById('localBar'), busy=!!(lb && !lb.classList.contains('hide'));   // 안내 띠는 한 번에 하나만
+  if(!show || !Y || closed || n===0 || busy){ el.classList.add('hide'); el.innerHTML=''; return; }
   el.classList.remove('hide');
-  el.innerHTML=`<div class="ye-seal">冊</div><div class="ye-txt"><b>${Y}년, ${n}권을 끝까지 읽었어요</b><span>한 장짜리 결산 카드로 남겨보세요</span></div><button type="button" class="ye-go">카드 만들기</button><button type="button" class="ye-x" aria-label="닫기">×</button>`;
+  el.innerHTML=`<div class="ye-seal">冊</div><div class="ye-txt"><b>${Y}년, ${n}권을 끝까지 읽었어요</b></div><button type="button" class="ye-go">카드 만들기</button><button type="button" class="ye-x" aria-label="닫기">×</button>`;
   el.querySelector('.ye-go').onclick=()=>openReviewCard(Y);
   el.querySelector('.ye-x').onclick=()=>{ try{ localStorage.setItem('ob_ye_closed', String(Y)); }catch(e){} el.classList.add('hide'); };
 }
@@ -4197,18 +4241,38 @@ async function cloudSaveGoalImpl(year, count){
     if(error) throw error;
   }
 }
-async function setGoal(){
-  const Y=new Date().getFullYear();
-  const cur=goals[Y]||'';
-  const raw=prompt(`${Y}년 완독 목표 권수를 입력하세요.\n(비우거나 0을 넣으면 목표를 지웁니다)`, cur);
-  if(raw===null) return;
-  const n=parseInt(raw,10);
-  const count=(isNaN(n)||n<=0)?0:Math.min(n,999);
-  if(count) goals[Y]=count; else delete goals[Y];
-  render();
-  try{ await cloudSaveGoal(Y,count); showToast(count?`올해 목표 ${count}권! 🎯`:'목표를 지웠어요'); }
-  catch(e){ console.warn(e); showToast('목표 저장 실패 — 목표 테이블(SQL)을 만들었는지 확인하세요'); }
+/* 독서 목표: 한 달에 몇 권 / 올해 몇 권. 0이면 그 목표는 쓰지 않아요.
+   올해 목표는 계정(yearly_goals), 한 달 목표는 이 기기에만(ob_month_goal) 저장해요 — 처리방침의 수집 항목에 없어서 서버로 보내지 않아요. */
+const MONTH_GOAL_KEY='ob_month_goal';
+function monthGoalGet(){ try{ return Math.max(0,Math.min(99,parseInt(localStorage.getItem(MONTH_GOAL_KEY),10)||0)); }catch(e){ return 0; } }
+function goalProgress(){
+  const d=new Date(), Y=d.getFullYear(), M=d.getMonth()+1, mk=Y+'-'+String(M).padStart(2,'0');
+  return { Y, M, y:goals[Y]||0, m:monthGoalGet(), doneY:doneOfYear(Y).length, doneM:finishes().filter(b=>(b.date||'').slice(0,7)===mk).length };
 }
+function goalLabel(){ const g=goalProgress(), a=[]; if(g.m) a.push(`이달 ${g.doneM}/${g.m}`); if(g.y) a.push(`올해 ${g.doneY}/${g.y}`); return a.join(' · '); }
+let goalEdit={m:0,y:0};
+function setGoal(){ const g=goalProgress(); goalEdit={m:g.m,y:g.y}; open('goalOverlay'); renderGoalEdit(); }
+function renderGoalEdit(){
+  const g=goalProgress(), v=(n,u)=>n?`<b>${n}</b>권`:'<span>안 정함</span>';
+  document.getElementById('glM').innerHTML=v(goalEdit.m); document.getElementById('glY').innerHTML=v(goalEdit.y);
+  document.getElementById('glMNow').textContent=`${g.M}월에 ${g.doneM}권 읽었어요`; document.getElementById('glYNow').textContent=`${g.Y}년에 ${g.doneY}권 읽었어요`;
+  document.querySelectorAll('#goalOverlay [data-gl]').forEach(x=>{ const k=x.dataset.gl[0], d=+x.dataset.gl.slice(1); x.disabled = d<0 ? goalEdit[k]<=0 : goalEdit[k]>=(k==='m'?99:999); });
+  const h=document.getElementById('glHint'); h.textContent = goalEdit.m ? `한 달 ${goalEdit.m}권이면 한 해에 ${goalEdit.m*12}권이에요.` : '한 달에 한 권부터 가볍게 시작해도 좋아요.';
+}
+async function saveGoalEdit(){
+  const Y=new Date().getFullYear(), prev=goals[Y]||0, y=goalEdit.y;
+  try{ if(goalEdit.m) localStorage.setItem(MONTH_GOAL_KEY,String(goalEdit.m)); else localStorage.removeItem(MONTH_GOAL_KEY); }catch(e){}
+  if(y) goals[Y]=y; else delete goals[Y];
+  close('goalOverlay'); render();
+  if(y===prev){ showToast('목표를 저장했어요'); return; }
+  try{ await cloudSaveGoal(Y,y); showToast('목표를 저장했어요'); }
+  catch(e){ console.warn(e); if(prev) goals[Y]=prev; else delete goals[Y]; render(); showToast('올해 목표 저장 실패 — 인터넷 연결을 확인하세요'); }
+}
+(function(){ const o=document.getElementById('goalOverlay');
+  o.addEventListener('click',e=>{ if(e.target===o || e.target.closest('[data-glclose]')){ close('goalOverlay'); return; }
+    const x=e.target.closest('[data-gl]'); if(!x) return; const k=x.dataset.gl[0]; goalEdit[k]=Math.max(0,Math.min(k==='m'?99:999,goalEdit[k]+(+x.dataset.gl.slice(1)))); renderGoalEdit(); });
+  document.getElementById('glSave').onclick=saveGoalEdit;
+})();
 /* ---------- 책장 산책 (오랜만인 책 랜덤) ---------- */
 function walkShelf(){
   if(books.length===0) return;
@@ -4256,6 +4320,7 @@ function openWeek(){ renderWeekBody(); open('weekOverlay'); }
 
 /* ---------- filtering ---------- */
 function matches(b){
+  if(state.browse==='pinned' && !b.pinnedAt) return false;
   if(state.browse==='reading' && b.status!=='reading') return false;
   if(state.browse==='reread' && readCount(b)<2) return false;
   if(state.cat!=='전체' && b.cat!==state.cat) return false;
@@ -4273,6 +4338,7 @@ function sortBooks(arr){
     if(s==='rating') return (b.rate||0)-(a.rate||0);
     if(s==='date') return (b.date||'').localeCompare(a.date||'');
     if(s==='reads') return readCount(b)-readCount(a) || (b.date||'').localeCompare(a.date||'');
+    if(a.pinnedAt||b.pinnedAt) return String(b.pinnedAt||'').localeCompare(String(a.pinnedAt||''));   // 기본 정렬: 먼저 보일 책이 앞에
     return (b.createdAt||0)-(a.createdAt||0);
   });
 }
@@ -4594,9 +4660,8 @@ function nrCard(b){
   const days=nrDays(b);
   return `<div class="nr-card" data-id="${b.id}">
     <div class="nr-top" data-act="open">${nrCover(b)}<div class="nr-info"><div class="t">${esc(b.title)||'(제목 없음)'}</div><div class="a">${esc(b.author)||'저자 미상'}</div>${days?`<div class="nr-days">${days}</div>`:''}${progressLabel(b)?`<div class="nr-prog">${progressLabel(b)}</div>`:''}</div></div>
-    ${habitOn()?readBtnHTML(b):''}
-    <div class="nr-actions"><button data-act="text">✏️ 한 줄</button><button data-act="photo">📷 사진</button></div>
-  </div>`;
+    <div class="nr-actions">${habitOn()?readBtnHTML(b):''}<button data-act="text" aria-label="구절·사진 남기기">✏️ 구절</button></div>
+      </div>`;
 }
 /* 읽을 책 층: 최근에 담은 순으로 가로 스크롤 선반 */
 function renderTodoShelf(todos){
@@ -4622,6 +4687,7 @@ function renderHomeWeek(show){
   const s=habitStats(), names=['월','화','수','목','금','토','일'];
   el.innerHTML=`<div class="hw-top"><span class="hw-title"><span class="hb-chip hw-dj" id="hbChip" aria-hidden="true">${dojangSVG(pathModel().ribbon,22,djMood())}</span>이번 주 독서</span><span class="hw-cnt"><b>${s.thisCount}</b> / ${s.thisTarget}일</span></div>`+
     `<div class="hw-days" role="img" aria-label="이번 주 ${s.thisTarget}일 중 ${s.thisCount}일 기록">${s.week.map((x,i)=>`<div class="hw-d${x.on?' on':''}${x.day===s.today?' today':''}"><i>${x.on?'冊':''}</i><span>${names[i]}</span></div>`).join('')}</div>`+
+    (goalLabel()?`<div class="hw-goal">🎯 ${goalLabel()}권</div>`:'')+
     pathNextHTML();
   el.classList.remove('hide');
   el.onclick=e=>{ if(e.target.closest('.nx')) return; openHabit(); };
@@ -4642,7 +4708,6 @@ function renderNowReading(reading){
     const id=card.dataset.id;
     card.querySelector('[data-act="open"]').onclick=()=>openDetail(id);
     card.querySelector('[data-act="text"]').onclick=e=>{ e.stopPropagation(); openQuick(id); };
-    card.querySelector('[data-act="photo"]').onclick=e=>{ e.stopPropagation(); directCapture(id); };
     const rb=card.querySelector('[data-act="read"]'); if(rb) rb.onclick=e=>{ e.stopPropagation(); openRead(id); };
   });
 }
@@ -4886,9 +4951,46 @@ function obNotifGet(){
 function obNotifSet(v){ try{ const c=obNotifGet(); localStorage.setItem('ob_notif', JSON.stringify(Object.assign({ q:c.q }, v))); }catch(e){} }
 async function obNotifCancel(){
   const LN=obNotifPlugin(); if(!LN) return;
-  try{ await LN.cancel({ notifications:NOTIF_IDS.concat(NOTIF_BACK.map(x=>x.id)).map(id=>({id})) }); }catch(e){}
+  try{ await LN.cancel({ notifications:NOTIF_IDS.concat(NOTIF_BACK.map(x=>x.id), SENT_IDS).map(id=>({id})) }); }catch(e){}
 }
 const NOTIF_SNOOZE_ID=9108;
+/* 문장 알림: 아침·점심·저녁에 내가 남긴 문장 하나씩(기록한 날에도 와요). 시간대마다 켜고 끄고 시각을 바꿀 수 있어요.
+   7일치 × 3 = 21개. 다른 알림까지 합쳐도 아이폰의 예약 한도(64개) 안이에요. */
+const SENT_SLOTS=[{k:'am',name:'아침',h:8,m:0},{k:'noon',name:'점심',h:12,m:30},{k:'pm',name:'저녁',h:20,m:0}];
+const SENT_IDS=Array.from({length:21},(_,i)=>9201+i);
+function sentGet(){
+  let d={}; try{ d=JSON.parse(localStorage.getItem('ob_notif_sent')||'{}')||{}; }catch(e){}
+  return SENT_SLOTS.map(s=>{ const v=d[s.k]||{}; return { ...s, on:!!v.on, h:Number.isInteger(v.h)?Math.min(23,Math.max(0,v.h)):s.h, m:Number.isInteger(v.m)?Math.min(59,Math.max(0,v.m)):s.m }; });
+}
+function sentSet(k,patch){ const o={}; sentGet().forEach(s=>{ o[s.k]={on:s.on,h:s.h,m:s.m}; }); Object.assign(o[k],patch); try{ localStorage.setItem('ob_notif_sent',JSON.stringify(o)); }catch(e){} }
+function sentPool(){ const seen=new Set(); return passagePool().filter(p=>p.text.length>=8 && reactionOf(p)!==-1 && !seen.has(p.text) && seen.add(p.text)); }
+function sentPlan(now){
+  const slots=sentGet(); if(!slots.some(s=>s.on)) return [];
+  const pool=seededShuffle(sentPool(),7); if(!pool.length) return [];
+  const today=localDay(), out=[], q=obNotifGet().q;
+  for(let i=0;i<7;i++){ const day=addDays(today,i), n=Math.round(Date.parse(day)/864e5);
+    slots.forEach((s,j)=>{
+      if(!s.on || (i===0 && now.getHours()*60+now.getMinutes()>=s.h*60+s.m)) return;
+      const p=pool[(n*3+j)%pool.length], t=plainText(p.text), b={title:p.title};
+      out.push({ id:SENT_IDS[i*3+j], day, h:s.h, m:s.m, bookId:p.id, sent:true, body:q?`“${t.length>90?t.slice(0,88)+'…':t}” — ${obT(b)}`:`${obT(b)}에 남겨 둔 문장이 있어요. 다시 만나 볼까요?` });
+    }); }
+  return out;
+}
+async function sentToggle(k,on){
+  const LN=obNotifPlugin(); if(!LN) return;
+  if(on){ let ok=false; try{ const r=await LN.requestPermissions(); ok=!!r && r.display==='granted'; }catch(e){}
+    if(!ok){ sentRenderUI(); showToast('알림이 꺼져 있어요. 아이폰 설정 > 오버북 > 알림에서 허용해 주세요'); return; } }
+  sentSet(k,{on}); sentRenderUI(); await obNotifSync();
+}
+function sentRenderUI(){
+  const box=document.getElementById('sentRows'); if(!box) return;
+  const pool=sentPool().length;
+  box.innerHTML=sentGet().map(s=>`<div class="hb-nt-row sent-row"><label class="hb-nt"><input type="checkbox" data-sent="${s.k}" ${s.on?'checked':''}> ${s.name}</label><input type="time" data-sentt="${s.k}" value="${String(s.h).padStart(2,'0')}:${String(s.m).padStart(2,'0')}" aria-label="${s.name} 문장 시각" ${s.on?'':'disabled'}></div>`).join('')+
+    `<div class="rd-hint">${pool?`남긴 문장 ${pool}개 중에서 하나씩 보내요.`:'아직 남긴 문장이 없어요. 책에 구절을 남기면 그때부터 보내요.'}</div>`;
+  box.querySelectorAll('[data-sent]').forEach(x=>x.onchange=()=>sentToggle(x.dataset.sent,x.checked));
+  box.querySelectorAll('[data-sentt]').forEach(x=>x.onchange=()=>{ const m=/^(\d{1,2}):(\d{2})/.exec(x.value||''); if(!m) return; sentSet(x.dataset.sentt,{h:+m[1],m:+m[2]}); obNotifSync(); });
+  const q=document.getElementById('hbNotifQuote'); if(q) q.disabled=false;
+}
 /* 앱을 오래 안 열었을 때: 7일치 뒤에 10·14·21일째 한 번씩만. 앱을 열면 매번 다시 짜므로, 계속 쓰는 사람에겐 오지 않아요. */
 const NOTIF_BACK=[{ id:9111, d:10 },{ id:9112, d:14 },{ id:9113, d:21 }];
 function obNotifBackMsg(n, cfg){
@@ -4998,16 +5100,16 @@ function obNotifSync(){                                               // 겹쳐 
     await obNotifCancel();
     if(readLogs.some(l=>l.day===localDay())){ try{ await LN.cancel({ notifications:[{id:NOTIF_SNOOZE_ID}] }); }catch(e){} }
     if(!hasShelf()) return;
-    const plan=obNotifPlan(obNotifGet(), new Date()); if(!plan.length) return;
+    const now=new Date(), plan=obNotifPlan(obNotifGet(), now).concat(sentPlan(now)); if(!plan.length) return;
     try{
       await obNotifActions();
-      await LN.schedule({ notifications:plan.map(p=>({ id:p.id, title:'오버북', body:p.body, sound:'default', actionTypeId:'OB_READ', extra:{ bookId:p.bookId||'' },   // 소리를 안 주면 iOS가 소리·진동 없이 조용히 띄움
+      await LN.schedule({ notifications:plan.map(p=>({ id:p.id, title:'오버북', body:p.body, sound:'default', ...(p.sent?{}:{ actionTypeId:'OB_READ' }), extra:{ bookId:p.bookId||'' },   // 소리를 안 주면 iOS가 소리·진동 없이 조용히 띄움
         schedule:{ on:{ year:+p.day.slice(0,4), month:+p.day.slice(5,7), day:+p.day.slice(8,10), hour:p.h, minute:p.m } } })) });
     }catch(e){ console.warn('알림 예약 실패', e); }
   }).catch(()=>{});
   return obNotifBusy;
 }
-function openNotif(){ obNotifRenderUI(); obNotifRenderPreview(); open('notifOverlay'); }
+function openNotif(){ obNotifRenderUI(); sentRenderUI(); obNotifRenderPreview(); open('notifOverlay'); }
 function obNotifLabel(){ const c=obNotifGet(); return c.on ? `${c.h<12?'오전':'오후'} ${((c.h+11)%12)+1}:${String(c.m).padStart(2,'0')}` : '꺼짐'; }
 function obNotifRenderUI(){
   const box=document.getElementById('hbNotifBox'); if(!box || !obNotifPlugin()) return;
@@ -5015,7 +5117,7 @@ function obNotifRenderUI(){
   document.getElementById('hbNotifOn').checked=c.on;
   const t=document.getElementById('hbNotifTime'); t.disabled=!c.on;
   t.value=String(c.h).padStart(2,'0')+':'+String(c.m).padStart(2,'0');
-  const q=document.getElementById('hbNotifQuote'); if(q){ q.checked=c.q; q.disabled=!c.on; }
+  const q=document.getElementById('hbNotifQuote'); if(q){ q.checked=c.q; }
 }
 async function obNotifToggle(on){
   const LN=obNotifPlugin(); if(!LN) return;
@@ -5080,7 +5182,7 @@ function obHandleAppUrl(url){
   const A=window.Capacitor.Plugins && window.Capacitor.Plugins.App; if(!A) return;
   try{ A.addListener('appUrlOpen', e=>obHandleAppUrl(e && e.url)); }catch(e){}
   // 뒤에 있던 앱이 다시 앞으로 나오면: 날짜가 바뀌었을 수 있으니 알림(7일치)·위젯을 오늘 기준으로 다시 짜요
-  try{ A.addListener('appStateChange', st=>{ if(st && st.isActive && currentUserId && cloudLoadedOK){ try{ obNotifSync(); }catch(e){} try{ obWidgetSync(); }catch(e){} try{ render(); }catch(e){} } }); }catch(e){}
+  try{ A.addListener('appStateChange', st=>{ if(st && st.isActive && hasShelf() && cloudLoadedOK){ try{ obNotifSync(); }catch(e){} try{ obWidgetSync(); }catch(e){} try{ render(); }catch(e){} } }); }catch(e){}
   try{ A.getLaunchUrl().then(r=>{ if(r && r.url) obHandleAppUrl(r.url); }).catch(()=>{}); }catch(e){}
 })();
 (function wireNotif(){
@@ -5169,7 +5271,7 @@ const PATH_MISSIONS=[
   { id:'pages',   label:'전체 쪽수 넣기',           how:'오늘 읽었어요 창에서 전체 쪽수를 넣으면 진행률이 보여요.', done:()=>books.some(b=>b.totalPages>0) },
   /* '한 주 목표 채우기'는 하루에 끝낼 수 없어서 뺐어요(2026-11-10). 그 역할은 첫 봉우리 위 '1주째' 칸이 해요. */
   { id:'tag',     label:'태그 하나 붙이기',         how:'책 수정 화면에서 #태그를 하나 붙여보세요. 나중에 모아 볼 수 있어요.', done:()=>books.some(b=>(b.tags||[]).length>0) },
-  { id:'goal',    label:'올해 목표 정하기',         how:'첫 화면의 목표 버튼에서 올해 읽을 권수를 정해보세요.',   done:()=>!!(goals && goals[new Date().getFullYear()]) },
+  { id:'goal',    label:'올해 목표 정하기',         how:'메뉴의 독서 목표에서 올해 읽을 권수를 정해보세요.',   done:()=>!!(goals && goals[new Date().getFullYear()]) },
   { id:'finish',  label:'첫 완독',                  how:'끝까지 읽은 책을 \'다 읽음\'으로 바꿔보세요.',           done:()=>books.some(b=>b.status==='done') },
   { id:'oneliner',label:'한 줄 소개 쓰기',          how:'다 읽은 책의 수정 화면에서 한 줄 소개를 써보세요.',      done:()=>books.some(b=>(b.oneliner||'').trim()) },
   { id:'idea',    label:'아이디어 하나',            how:'아이디어 탭에서 책에서 얻은 생각을 하나 적어보세요.',    done:()=>ideas.length>0 },
@@ -5426,7 +5528,7 @@ function pathNextHTML(){
     const M=pathModel(); if(M.allMissions) return '';
     const s=M.stones[M.at]; if(!s || s.kind!=='mission') return '';
     const act=pathAction(s);
-    return `<div class="nx" id="pathNext"><button type="button" class="nx-t" aria-label="나의 독서 길 보기 · 다음 칸 ${esc(s.label)}">${dojangSVG(M.ribbon,22,'base')}<i>다음 칸</i><b>${esc(s.label)}</b></button><button type="button" class="nx-go">${act&&act.run?'바로 하기':'길 보기'}</button></div>`;
+    return `<div class="nx" id="pathNext"><button type="button" class="nx-t" aria-label="나의 독서 길 보기 · 다음 칸 ${esc(s.label)}">${dojangSVG(M.ribbon,22,'base')}<i>다음 칸</i><b>${esc(s.label)}</b></button><button type="button" class="nx-go">${act&&act.run?'바로 하기':'길 보기'} ›</button></div>`;
   }catch(e){ return ''; }
 }
 function wirePathNext(wrap){
@@ -5882,7 +5984,7 @@ function compressImage(file,maxDim=1280,quality=0.72){
   });
 }
 /* 책 한 권당 구절 사진 저장 한도 — 클라우드 저장공간(무료 1GB) 보호용 */
-const MAX_SHOTS_PER_BOOK = 10;
+const MAX_SHOTS_PER_BOOK = 6;   // 2026-12: 10 → 6. 이미 7장 이상 넣은 책의 사진은 그대로 두고, 새로 더하는 것만 막아요
 function shotLimitMsg(){ return `사진은 책 한 권당 최대 ${MAX_SHOTS_PER_BOOK}장까지 보관할 수 있어요`; }
 
 function renderPhotoGrid(){ renderShots(document.getElementById('photoGrid'), state.photos, renderPhotoGrid, state.editId); }
@@ -6837,8 +6939,7 @@ const TOUR_KEY='ob_tour_v1';
 const TOUR_STEPS=[
   { sel:'#addBtn', t:'여기를 눌러 첫 책을 추가해 보세요', d:'제목을 검색하거나 책 뒤의 바코드를 비추면 표지까지 채워져요.', pad:4 },
   { sel:'.nr-card [data-act="read"]', alt:'#homeWeek', t:'책을 읽은 날엔 이 버튼 한 번', d:'읽은 쪽수만 적으면 이번 주 기록에 冊 도장이 찍혀요.', altT:'이번 주 독서가 여기 쌓여요', altD:'책을 \'읽는 중\'으로 바꾸고 \'오늘 읽었어요\'를 누르면 요일마다 冊 도장이 찍혀요.', pad:6 },
-  { sel:'#obMenuBtn', t:'목표·알림·백업은 메뉴에', d:'올해 목표, 독서 알림, 기록 내보내기를 여기서 할 수 있어요.', pad:4 },
-  { sel:'#hsEdit', t:'홈 순서는 내 마음대로', d:'카드와 선반의 순서를 바꾸거나 숨길 수 있어요.', pad:8 }
+  { sel:'#obMenuBtn', t:'나머지는 모두 메뉴에', d:'독서 목표, 먼저 보일 책, 알림, 홈 편집, 기록 내보내기를 여기서 할 수 있어요.', pad:4 }
 ];
 let tourI=0, tourList=[], tourAsked=false, tourKey=TOUR_KEY, tourOverflow='';
 function tourVisible(el){ if(!el) return false; const r=el.getBoundingClientRect(); return r.width>0 && r.height>0 && getComputedStyle(el).visibility!=='hidden'; }
@@ -6917,7 +7018,7 @@ const FEATURE_TOURS={
     { sel:'#hbTarget', t:'주간 목표는 내 속도대로', d:'일주일에 며칠 읽을지 고르고 저장하세요. 바꾼 목표는 다음 주부터 적용돼요.', pad:6 }
   ]},
   notif:{ ov:'notifOverlay', steps:[
-    { sel:'#hbNotifBox .hb-nt-row', t:'알림 켜고 시각 정하기', d:'알림 받기를 켜고 시각을 고르세요. 처음 켤 때 아이폰이 알림 허용을 물어봐요.', pad:6 },
+    { sel:'#hbNotifRow', t:'알림 켜고 시각 정하기', d:'알림 받기를 켜고 시각을 고르세요. 처음 켤 때 아이폰이 알림 허용을 물어봐요.', pad:6 },
     { sel:'#hbNotifNote', t:'기록한 날엔 조용히', d:'그날 이미 기록했거나 이번 주 목표를 채웠으면 알림을 쉬어요.', pad:6 }
   ]},
   month:{ ov:'monthGoalOverlay', steps:[
@@ -6968,10 +7069,11 @@ function openAppMenu(){
   let h='<div class="am-sec">독서</div><div class="am-list">';
   if(typeof habitOn==='function' && habitOn()){
     h+=it('habit','🪜','나의 독서 길','');
-    if(obNotifPlugin()) h+=it('notif','🔔','독서 알림', obNotifLabel());
+    if(obNotifPlugin()) h+=it('notif','🔔','알림', (n=>[obNotifGet().on?obNotifLabel():'', n?`문장 하루 ${n}번`:''].filter(Boolean).join(' · ')||'꺼짐')(sentGet().filter(x=>x.on).length));
   }
-  h+=it('goal','🎯','올해 목표', goal?`${doneY}/${goal}권`:'정하기');
-  h+=it('month','📌','이달 목표', mg.length?`${mgDone}/${mg.length}권`:'정하기');
+  h+=it('goal','🎯','독서 목표', goalLabel()||'정하기');
+  if(has) h+=it('pin','📍','먼저 보일 책', (n=>n?`${n}권`:'고르기')(books.filter(b=>b.pinnedAt).length));
+  h+=it('month','📌','이달에 읽을 책', mg.length?`${mgDone}/${mg.length}권`:'정하기');
   if(has) h+=it('week','📆','이번 주 기록','');
   if(has) h+=it('walk','🎲','책장 산책','오랜만인 책');
   if(has) h+=it('review','🎉',`${yLabel} 결산`,'');
@@ -7002,7 +7104,7 @@ function openAppMenu(){
     const a=b.dataset.am;
     close('appMenuOverlay');
     const run={
-      habit:()=>openHabit(), notif:()=>openNotif(), profile:()=>openProfile('edit'), goal:()=>setGoal(), month:()=>openMonthGoal(), week:()=>openWeek(),
+      habit:()=>openHabit(), notif:()=>openNotif(), profile:()=>openProfile('edit'), goal:()=>setGoal(), pin:()=>openPinPick(), month:()=>openMonthGoal(), week:()=>openWeek(),
       walk:()=>walkShelf(), review:()=>openReview(), export:()=>exportData(),
       homeedit:()=>{ if(state.mode!=='library') setMode('library'); openShelfEdit(); }, tour:()=>{ if(state.mode!=='library') setMode('library'); setTimeout(()=>tourStart(true),250); },
       import:()=>document.getElementById('fileIn').click(), theme:()=>toggleTheme(),
@@ -7083,23 +7185,25 @@ function saveShelfLayout(){
 }
 
 function shelfTargetFromId(id){
+  if(id==='pinned') return {kind:'pinned'};
   if(id==='reading') return {kind:'reading'};
   if(id.startsWith('category:')){ const c=id.slice(9); return CATS[c]?{kind:'category',cat:c}:null; }
   if(id.startsWith('tag:')){ const t=id.slice(4); return t?{kind:'tag',tag:t}:null; }
   return null;
 }
-function shelfLabelOf(t){ return t.kind==='reading'?'읽는 중':t.kind==='category'?t.cat:'#'+t.tag; }
-function shelfDotOf(t){ return t.kind==='category'?catColor(t.cat):t.kind==='reading'?'#3B7DDD':'var(--seal-soft)'; }
+function shelfLabelOf(t){ return t.kind==='pinned'?'먼저 보일 책':t.kind==='reading'?'읽는 중':t.kind==='category'?t.cat:'#'+t.tag; }
+function shelfDotOf(t){ return t.kind==='pinned'?'#B8322E':t.kind==='category'?catColor(t.cat):t.kind==='reading'?'#3B7DDD':'var(--seal-soft)'; }
 function booksForShelf(t){
+  if(t.kind==='pinned') return books.filter(b=>b.pinnedAt);
   if(t.kind==='reading') return books.filter(b=>b.status==='reading');
   if(t.kind==='category') return books.filter(b=>b.cat===t.cat);
   return books.filter(b=>(b.tags||[]).includes(t.tag));
 }
-function defaultShelfIds(tags){ return ['reading', ...Object.keys(CATS).map(c=>'category:'+c), ...tags.map(t=>'tag:'+t)]; }
+function defaultShelfIds(tags){ return ['pinned','reading', ...Object.keys(CATS).map(c=>'category:'+c), ...tags.map(t=>'tag:'+t)]; }
 function orderedShelfIds(L){
   const known=defaultShelfIds(L.tagShelvesEnabled?L.tagShelves:[]); const set=new Set(known); const out=[];
   L.order.forEach(id=>{ if(set.has(id)&&!out.includes(id)) out.push(id); });
-  known.forEach(id=>{ if(!out.includes(id)) out.push(id); });
+  known.forEach(id=>{ if(!out.includes(id)){ if(id==='pinned') out.unshift(id); else out.push(id); } });   // 예전에 순서를 바꿔 둔 사람에게도 맨 위에
   return out;
 }
 // 선반 앞자리: 앞에 둔 책(최근에 둔 것부터) → 나머지는 최근 등록순
@@ -7134,7 +7238,7 @@ function renderHomeShelves(el){
     .map(id=>({id, t:shelfTargetFromId(id)})).filter(x=>x.t)
     .map(x=>({...x, list:booksForShelf(x.t)})).filter(x=>x.list.length>0);
   el.classList.remove('hide');
-  el.innerHTML=`<div class="hs-top"><span class="hs-title">내 책장</span><button type="button" class="hs-edit" id="hsEdit">홈 편집 ›</button></div>`+
+  el.innerHTML=`<div class="hs-top"><span class="hs-title">내 책장</span></div>`+
     (shelves.length?'':`<div class="grid-head"><em>모든 선반을 숨겼어요 — 선반 편집에서 다시 보이게 할 수 있어요</em></div>`)+
     shelves.map(x=>`<section class="hshelf">
       <button type="button" class="hs-row" data-shelf="${esc(x.id)}"><span class="hs-name"><i class="dot" style="background:${shelfDotOf(x.t)}"></i><em>${esc(shelfLabelOf(x.t))}</em></span><span class="hs-count">${x.list.length}권 ›</span></button>
@@ -7150,12 +7254,12 @@ function renderHomeShelves(el){
   el.querySelectorAll('.hs-grid .item').forEach(c=>c.onclick=()=>openDetail(c.dataset.id));
   el.querySelectorAll('.hs-row').forEach(r=>r.onclick=()=>openShelf(r.dataset.shelf));
   document.getElementById('hsAll').onclick=()=>{ state.browse='all'; render(); scrollToLibrary(); };
-  document.getElementById('hsEdit').onclick=openShelfEdit;
 }
 function openShelf(id){
   const t=shelfTargetFromId(id); if(!t) return;
   state.cat='전체'; state.tags=[]; state.browse='';
-  if(t.kind==='reading') state.browse='reading';
+  if(t.kind==='pinned') state.browse='pinned';
+  else if(t.kind==='reading') state.browse='reading';
   else if(t.kind==='category') state.cat=t.cat;
   else state.tags=[t.tag];
   render(); scrollToLibrary();
@@ -7163,6 +7267,7 @@ function openShelf(id){
 function browseLabel(){
   if(state.q) return `‘${state.q}’ 검색`;
   const parts=[];
+  if(state.browse==='pinned') parts.push('먼저 보일 책');
   if(state.browse==='reading') parts.push('읽는 중');
   if(state.browse==='reread') parts.push('다시 읽은 책');
   if(state.cat!=='전체') parts.push(state.cat);
@@ -7263,13 +7368,39 @@ async function togglePin(id){
       syncDetailPinBtn(); return;
     }
   }
-  showToast(b.pinnedAt?'선반 앞자리에 두었어요 📍':'선반 앞자리에서 뺐어요');
-  syncDetailPinBtn(); render();
+  showToast(b.pinnedAt?'책장 맨 앞에 두었어요 📍':'책장 맨 앞에서 뺐어요');
+  syncDetailPinBtn(); render(); if(document.getElementById('pinOverlay').classList.contains('show')) renderPinPick();
 }
+/* 먼저 보일 책 고르기 (메뉴). 저장은 기존 pinned_at 그대로 — 최근에 올린 책이 맨 앞 */
+let pinQ='';
+function openPinPick(){ pinQ=''; document.getElementById('pinQ').value=''; open('pinOverlay'); renderPinPick(); }
+async function pinToFront(id){
+  const b=books.find(x=>x.id===id); if(!b) return;
+  const prev=b.pinnedAt; b.pinnedAt=new Date().toISOString();
+  const { error }=await Store.updateBook(id,{pinned_at:b.pinnedAt});
+  if(error){ b.pinnedAt=prev; showToast('저장 실패: '+error.message); }
+  render(); renderPinPick();
+}
+function renderPinPick(){
+  const on=shelfPreview(books.filter(b=>b.pinnedAt)), q=migNorm(pinQ);
+  const off=books.filter(b=>!b.pinnedAt && (!q || migNorm(b.title+b.author).includes(q))).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  const row=(b,i)=>`<li><span class="se-name"><span>${esc(b.title)||'(제목 없음)'}</span></span>${b.pinnedAt
+    ? `<button type="button" class="se-ib se-w" data-pf="${esc(b.id)}" ${i===0?'disabled':''}>맨 앞으로</button><button type="button" class="se-ib" data-pt="${esc(b.id)}" aria-label="${esc(b.title)} 빼기">×</button>`
+    : `<button type="button" class="se-ib se-w" data-pt="${esc(b.id)}">고르기</button>`}</li>`;
+  document.getElementById('pinOn').innerHTML=on.length?`<p class="se-sec">먼저 보이는 책 ${on.length}</p><ul class="se-list">${on.map(row).join('')}</ul>`:'';
+  document.getElementById('pinOff').innerHTML=off.length?`<ul class="se-list">${off.slice(0,40).map(row).join('')}</ul>${off.length>40?'<p class="rd-hint">더 있어요. 제목으로 찾아보세요.</p>':''}`:'<p class="rd-hint">고를 책이 없어요.</p>';
+  const o=document.getElementById('pinOverlay');
+  o.querySelectorAll('[data-pt]').forEach(x=>x.onclick=()=>togglePin(x.dataset.pt));
+  o.querySelectorAll('[data-pf]').forEach(x=>x.onclick=()=>pinToFront(x.dataset.pf));
+}
+(function(){ const o=document.getElementById('pinOverlay');
+  o.addEventListener('click',e=>{ if(e.target===o || e.target.closest('[data-pinclose]')) close('pinOverlay'); });
+  document.getElementById('pinQ').oninput=e=>{ pinQ=e.target.value; renderPinPick(); };
+})();
 function syncDetailPinBtn(){
   const btn=document.getElementById('dPin'); if(!btn) return;
   const b=books.find(x=>x.id===state.detailId);
-  btn.textContent=(b&&b.pinnedAt)?'📍 앞에서 빼기':'📍 선반 앞에 두기';
+  btn.textContent=(b&&b.pinnedAt)?'📍 앞에서 빼기':'📍 책장에 먼저 보이기';
 }
 document.getElementById('dPin').onclick=()=>{ if(state.detailId) togglePin(state.detailId); };
 
@@ -8160,7 +8291,7 @@ document.getElementById('authLocal').onclick=()=>{ if(isLocal()){ hideGate(); } 
 document.getElementById('localBarJoin').onclick=()=>openJoin();
 document.getElementById('localBarBackup').onclick=()=>exportData();
 document.getElementById('frJoinBtn').onclick=()=>openJoin('가입하면 친구 기능을 쓸 수 있어요. 지금 이 기기의 기록은 그대로 옮겨져요.');
-document.getElementById('localBarX').onclick=()=>{ try{ localStorage.setItem(LOCAL_BAR_KEY, String(Math.max(1,books.length))); }catch(e){} localBarRender(); };
+document.getElementById('localBarX').onclick=()=>{ try{ localStorage.setItem(LOCAL_BAR_KEY, String(Math.max(1,books.length))); }catch(e){} render(); };
 function setAuthMode(m){
   authMode=m;
   const pwField=document.getElementById('authPwField');

@@ -1561,8 +1561,19 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
 /* ── 책장 첫 화면: 분야별 선반 (새 오버북 앱처럼) ── */
 .home-shelves{margin-bottom:10px}
 .home-shelves.hide{display:none}
-.hw-goal{margin-top:12px;font-size:13px;color:var(--ink-soft);text-align:center}
-.homeweek .nx .nx-go{background:none;color:var(--seal);padding:0 8px}
+/* 이번 주 독서: 낮은 카드(2026-12) */
+#libraryView>#homeWeek{padding:12px 18px 6px}
+#homeWeek .hw-top{align-items:center;padding:0;margin:0 0 8px;border:0;gap:8px}
+#homeWeek .hw-title{font-size:14.5px;white-space:nowrap}
+#homeWeek .hw-goal{flex:1;min-width:0;font-size:12px;color:var(--muted);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#homeWeek .hw-cnt{white-space:nowrap;font-size:12.5px}
+#homeWeek .hw-d i{width:26px;height:26px;font-size:11.5px}
+#homeWeek .hw-d:not(.on) i{color:var(--muted);font-style:normal}
+#homeWeek .hw-d.today:not(.on) i{color:var(--seal);font-weight:700}
+#homeWeek .nx{margin:4px 0 0;padding:0;border:0;background:none}
+#homeWeek .nx .nx-t{min-height:34px;padding:0}
+#homeWeek .nx .nx-t svg{display:none}
+#homeWeek .nx .nx-go{min-height:34px;background:none;color:var(--seal);padding:0 0 0 8px}
 .nr-actions .nr-read{flex:2;width:auto;min-width:0;background:var(--seal);color:var(--on-accent);border-color:var(--seal);font-weight:600}
 .nr-actions .nr-read:hover{color:var(--on-accent)}
 .nr-actions .nr-read.on,.nr-actions .nr-read.on:hover{background:var(--surface);color:var(--seal);font-weight:500}
@@ -4685,9 +4696,8 @@ function renderHomeWeek(show){
   const el=document.getElementById('homeWeek'); if(!el) return;
   if(!show || !habitOn() || !books.length){ el.classList.add('hide'); el.innerHTML=''; return; }
   const s=habitStats(), names=['월','화','수','목','금','토','일'];
-  el.innerHTML=`<div class="hw-top"><span class="hw-title"><span class="hb-chip hw-dj" id="hbChip" aria-hidden="true">${dojangSVG(pathModel().ribbon,22,djMood())}</span>이번 주 독서</span><span class="hw-cnt"><b>${s.thisCount}</b> / ${s.thisTarget}일</span></div>`+
-    `<div class="hw-days" role="img" aria-label="이번 주 ${s.thisTarget}일 중 ${s.thisCount}일 기록">${s.week.map((x,i)=>`<div class="hw-d${x.on?' on':''}${x.day===s.today?' today':''}"><i>${x.on?'冊':''}</i><span>${names[i]}</span></div>`).join('')}</div>`+
-    (goalLabel()?`<div class="hw-goal">🎯 ${goalLabel()}권</div>`:'')+
+  el.innerHTML=`<div class="hw-top"><span class="hw-title"><span class="hb-chip hw-dj" id="hbChip" aria-hidden="true">${dojangSVG(pathModel().ribbon,22,djMood())}</span>이번 주 독서</span>${goalLabel()?`<span class="hw-goal">${goalLabel()}권</span>`:''}<span class="hw-cnt"><b>${s.thisCount}</b> / ${s.thisTarget}일</span></div>`+
+    `<div class="hw-days" role="img" aria-label="이번 주 ${s.thisTarget}일 중 ${s.thisCount}일 기록">${s.week.map((x,i)=>`<div class="hw-d${x.on?' on':''}${x.day===s.today?' today':''}"><i>${x.on?'冊':names[i]}</i></div>`).join('')}</div>`+
     pathNextHTML();
   el.classList.remove('hide');
   el.onclick=e=>{ if(e.target.closest('.nx')) return; openHabit(); };

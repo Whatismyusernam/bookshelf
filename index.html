@@ -1570,6 +1570,8 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
 #homeWeek .hw-d i{width:26px;height:26px;font-size:11.5px}
 #homeWeek .hw-d:not(.on) i{color:var(--muted);font-style:normal}
 #homeWeek .hw-d.today:not(.on) i{color:var(--seal);font-weight:700}
+#homeWeek .hw-days:last-child{padding-bottom:8px}
+.nr-card .nr-actions{margin-top:auto}
 #homeWeek .nx{margin:4px 0 0;padding:0;border:0;background:none}
 #homeWeek .nx .nx-t{min-height:34px;padding:0}
 #homeWeek .nx .nx-t svg{display:none}
@@ -4853,14 +4855,14 @@ async function logActivity(kind, bookId, opts){
 function progressLabel(b){
   const p=b.currentPage, t=b.totalPages;
   if(p===null || p===undefined || p==='') return '';
-  if(t>0) return `${p} / ${t}쪽 · ${Math.min(100,Math.round(p/t*100))}%`;
+  if(t>0) return `${p} / ${t}쪽 · ${p>=t?100:Math.min(99,Math.round(p/t*100))}%`;
   return `${p}쪽까지`;
 }
 function readTodayLog(b){ const t=localDay(); return readLogs.find(l=>l.day===t && l.kind==='read' && l.bookId===b.id); }
 function readBtnHTML(b){
   const l=readTodayLog(b);
   return l
-    ? `<button type="button" class="nr-read on" data-act="read">✓ 오늘 기록${l.page!==null&&l.page!==undefined?` · ${l.page}쪽까지`:''}</button>`
+    ? `<button type="button" class="nr-read on" data-act="read">✓ 오늘 기록했어요</button>`
     : `<button type="button" class="nr-read" data-act="read">📖 오늘 읽었어요</button>`;
 }
 function habitChipHTML(){
@@ -4871,6 +4873,30 @@ function habitChipHTML(){
   else if(s.prevRun>0) lab=`${s.thisCount}/${s.thisTarget}일 · ${s.prevRun}주 연속`;
   else lab=`이번 주 ${s.thisCount}/${s.thisTarget}일`;
   return `<button type="button" class="hb-chip${s.thisDone?' done':''}" id="hbChip" aria-label="나의 독서 길 보기">${dojangSVG(pathModel().ribbon,18,djMood())}${s.thisDone?'<span class="hb-seal">冊</span>':''}<span class="hb-dots">${dots}</span><span class="hb-lab">${lab}</span></button>`;
+}
+/* 끝 쪽까지 읽은 책: '읽는 중' → '완독'. 다 읽은 날은 그 기록의 날짜로 남겨요. */
+function readToEnd(b){ return b.status==='reading' && +b.totalPages>0 && +b.currentPage>=+b.totalPages; }
+function markFinished(b, day){
+  const start=(b.dateStart||b.date||'').slice(0,10);   // 읽는 중인 책은 시작한 날이 date 칸에 들어 있을 수도 있어요
+  b.status='done'; b.date=day; b.dateStart=(start && start<=day)?start:'';
+  b.updatedAt=Date.now();
+}
+/* 이 기능이 생기기 전에 이미 100%였던 책을 한 번만 옮겨요(기기마다 1회).
+   한 번만 하는 이유: 나중에 사용자가 일부러 '읽는 중'으로 되돌린 책을 다시 건드리지 않으려고요. */
+async function finishOldFullReads(){
+  if(!hasShelf() || !cloudLoadedOK) return;
+  const key='ob_fin100_'+(currentUserId||'local');
+  try{ if(localStorage.getItem(key)) return; }catch(e){ return; }
+  const list=books.filter(readToEnd); let ok=0, fail=0;
+  for(const b of list){
+    const keep={ status:b.status, date:b.date, dateStart:b.dateStart, updatedAt:b.updatedAt };
+    const days=readLogs.filter(l=>l.kind==='read' && l.bookId===b.id).map(l=>l.day).sort();
+    const u=new Date(b.updatedAt||Date.now());
+    markFinished(b, days.length?days[days.length-1]:u.getFullYear()+'-'+String(u.getMonth()+1).padStart(2,'0')+'-'+String(u.getDate()).padStart(2,'0'));
+    try{ await cloudSaveBook(b); ok++; }catch(e){ console.warn(e); Object.assign(b,keep); fail++; }
+  }
+  if(!fail){ try{ localStorage.setItem(key,'1'); }catch(e){} }
+  if(ok){ render(); setTimeout(()=>showToast(ok===1?`끝까지 읽은 ${obT(list[0])} 완독으로 옮겼어요`:`끝까지 읽은 책 ${ok}권을 완독으로 옮겼어요`), 3200); }
 }
 /* '오늘 읽었어요' 시트: 날짜(오늘·어제·그제) + 쪽수(선택) */
 function openRead(id){
@@ -4897,11 +4923,15 @@ async function saveRead(){
   if(tv==='' && b.totalPages){ b.totalPages=null; changed=true; }
   // 지난날 기록이면 '지금 쪽수'는 더 큰 값일 때만 바꿔요(오늘 132쪽을 적은 뒤 어제 80쪽을 적어도 132 유지).
   if(p!==null && !isNaN(p) && p!==b.currentPage && (state.readOff===0 || !(b.currentPage>p))){ b.currentPage=p; changed=true; }
+  const fin=readToEnd(b);
+  if(fin){ markFinished(b, day); changed=true; }
   close('readOverlay');
   const after=await logActivity('read', b.id, { day, page:(p===null||isNaN(p))?null:p });
+  if(fin) await logActivity('done', b.id, { day, quiet:true });
   trackNew('habit_read', { off:state.readOff||0, page:p!==null });
   render();
-  if(after) showToast(after.thisDone && after.thisCount===after.thisTarget && day>=after.ws
+  if(fin) showToast(`${obT(b)} 다 읽었어요! 내 책장에 완독으로 꽂아 뒀어요`);
+  else if(after) showToast(after.thisDone && after.thisCount===after.thisTarget && day>=after.ws
     ? `이번 주 목표 달성 · ${after.streak}주 연속`
     : `기록했어요 · 이번 주 ${after.thisCount}/${after.thisTarget}일`);
   if(changed){
@@ -5182,7 +5212,7 @@ function obOpenPathIfReady(){
   obPendingPath=false;
   try{ openHabit(); }catch(e){}
 }
-function obAfterLoad(){ obOpenPathIfReady(); try{ obRunPendingNotif(); }catch(e){} }
+function obAfterLoad(){ finishOldFullReads().catch(e=>console.warn(e)); obOpenPathIfReady(); try{ obRunPendingNotif(); }catch(e){} }
 function obHandleAppUrl(url){
   if(!/^overbook:\/\/path\b/i.test(String(url||''))) return;
   obPendingPath=true; obOpenPathIfReady();
@@ -7216,9 +7246,10 @@ function orderedShelfIds(L){
   known.forEach(id=>{ if(!out.includes(id)){ if(id==='pinned') out.unshift(id); else out.push(id); } });   // 예전에 순서를 바꿔 둔 사람에게도 맨 위에
   return out;
 }
-// 선반 앞자리: 앞에 둔 책(최근에 둔 것부터) → 나머지는 최근 등록순
+// 선반 앞자리: 앞에 둔 책(최근에 둔 것부터) → 나머지는 최근에 담거나 다 읽은 순(방금 완독한 책이 앞에 보이게)
 function shelfPreview(list){
-  const recent=(a,b)=>(b.createdAt||0)-(a.createdAt||0);
+  const at=b=>Math.max(b.createdAt||0, (b.status==='done' && Date.parse((b.date||'').slice(0,10)+'T23:59:59'))||0);
+  const recent=(a,b)=>at(b)-at(a) || (b.updatedAt||0)-(a.updatedAt||0);
   const pinned=list.filter(b=>b.pinnedAt).sort((a,b)=>String(b.pinnedAt).localeCompare(String(a.pinnedAt)));
   return [...pinned, ...list.filter(b=>!b.pinnedAt).sort(recent)];
 }

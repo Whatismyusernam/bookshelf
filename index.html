@@ -428,6 +428,8 @@ if(window.OB_IS_APP){
   .btn.small{padding:7px 12px;font-size:12.5px}
   .photo-attach{display:flex;align-items:center;gap:10px;margin-top:9px;flex-wrap:wrap}
   .photo-hint{font-size:11.5px;color:var(--muted)}
+  .photo-hint:empty,.qnote:empty,#glHint:empty{display:none}
+  @media (hover:none){ .paste-hint{display:none} }
   .photo-grid{display:flex;flex-direction:column;gap:10px;margin-top:11px}
   .shot{display:flex;gap:11px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:9px}
   .shot-thumb{width:62px;height:84px;border-radius:7px;overflow:hidden;flex-shrink:0;border:1px solid var(--line);background:var(--paper-2)}
@@ -2044,7 +2046,7 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
     <div class="fr-join hide" id="frJoin">
       <div class="fj-ic">👥</div>
       <h3>친구와 책장을 나누려면 가입이 필요해요</h3>
-      <p>친구 맺기, 책 추천, 이달의 랭킹은 서로의 기록이 서버에 있어야 볼 수 있어요. 가입하면 지금 이 기기의 기록이 그대로 옮겨지고, 아이폰·아이패드·웹에서도 함께 볼 수 있어요.</p>
+      <p>지금 이 기기의 기록은 그대로 옮겨져요.</p>
       <button type="button" class="btn primary" id="frJoinBtn">가입하고 친구 기능 쓰기</button>
     </div>
     <div class="fr-loading" id="frLoading">불러오는 중…</div>
@@ -2159,14 +2161,14 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
           <button class="btn" id="qBtn">가져오기</button>
           <button class="btn" id="qScan" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6v12M8 6v12M11 6v12M15 6v12M18 6v12M20.5 6v12"/></svg>바코드로 책 찾기</button>
         </div>
-        <div class="qnote" id="qNote">표지·저자·출판사·출간연도를 자동으로 채웁니다. 인터넷 연결 필요.</div>
+        <div class="qnote" id="qNote"></div>
         <div class="lk-results" id="lkResults"></div>
         <button type="button" class="q-manual" id="qManual">찾는 책이 없나요? 직접 입력할게요</button>
       </div>
 
       <div class="ai-box">
         <div class="ai-h"><span class="b">AI</span> 독서 노트로 요약 자동 생성<span class="ai-q hide" id="aiQuota"></span></div>
-        <textarea id="aiInput" placeholder="읽으면서 메모한 내용을 자유롭게 붙여넣으세요. 핵심 내용 / 인상 깊은 구절 / 적용점으로 정리해 드립니다."></textarea>
+        <textarea id="aiInput" placeholder="읽으면서 메모한 내용"></textarea>
         <div class="ai-row">
           <span class="ai-note" id="aiNote">제목만 적어도 됩니다. 입력한 내용은 Google Gemini로 보내 요약해요.</span>
           <button class="btn" id="aiBtn">요약 생성</button>
@@ -2195,22 +2197,22 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
           <span class="period-sep">~</span>
           <input id="fDate" type="date" aria-label="다 읽은 날">
         </div>
-        <div class="period-hint">언제부터 언제까지 읽었는지 적어요. 하루만 읽었거나 시작일을 모르면 다 읽은 날(오른쪽)만 채워도 됩니다.</div>
+        <div class="period-hint">시작일을 모르면 다 읽은 날(오른쪽)만 적어도 돼요.</div>
       </div>
       <div class="field"><label>평점</label><div class="rate-edit" id="rateEdit"></div></div>
       <div class="field"><label>표지</label>
         <div class="cover-edit">
           <div class="cv-thumb" id="cvThumb">표지 없음</div>
-          <input id="fCover" type="text" placeholder="표지 이미지 URL (가져오기 시 자동 입력 · 비우면 제거)">
+          <input id="fCover" type="text" placeholder="표지 이미지 URL (비우면 제거)">
         </div>
       </div>
       <div class="field"><label>한 줄 소개</label><input id="fOneliner" type="text" placeholder="이 책을 한 문장으로"></div>
-      <div class="field"><label>핵심 내용</label><textarea id="fKey" placeholder="핵심 내용·인사이트를 줄바꿈으로 구분해 자유롭게"></textarea></div>
+      <div class="field"><label>핵심 내용</label><textarea id="fKey" placeholder="줄바꿈으로 구분"></textarea></div>
       <div class="field"><label>인상 깊은 구절</label><textarea id="fQuote" placeholder="줄바꿈으로 구절 구분"></textarea>
         <div class="photo-attach">
           <button type="button" class="btn small" id="addPhotoBtn">📷 사진 첨부</button>
           <button type="button" class="btn small" data-hw="book">✍️ 손글씨</button>
-          <span class="photo-hint" id="photoHint">책 페이지를 찍어 함께 보관하세요. 저장 시 자동으로 용량을 줄입니다.</span>
+          <span class="photo-hint" id="photoHint"></span>
         </div>
         <div class="photo-grid" id="photoGrid"></div>
         <input type="file" id="photoInput" accept="image/*" multiple class="file-in">
@@ -2279,7 +2281,6 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
     </div>
     <div class="modal-body">
       <div class="rec-book" id="recDlgBook"></div>
-      <div class="fr-h" style="margin-top:6px">누구에게 추천할까요?</div>
       <div id="recFriendPick" class="rec-pick"></div>
       <div class="field" style="margin-top:14px"><label>한마디 <span class="fr-mut">선택</span></label>
         <textarea id="recMsg" maxlength="200" placeholder="예) 이거 너 취향일 듯! 꼭 읽어봐"></textarea></div>
@@ -2387,7 +2388,7 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
   <div class="modal quick" style="max-width:440px">
     <div class="modal-head"><h2>먼저 보일 책</h2><button class="x" data-pinclose aria-label="닫기">×</button></div>
     <div class="modal-body">
-      <p class="rd-hint" style="margin-top:0">고른 책은 ‘내 책장’ 맨 위 선반에 먼저 보여요.</p>
+      <p class="rd-hint" style="margin-top:0">‘내 책장’ 맨 위 선반에 보여요.</p>
       <div id="pinOn"></div>
       <div class="field" style="margin:16px 0 10px"><input id="pinQ" type="text" placeholder="제목·저자로 찾기" aria-label="책 찾기"></div>
       <div id="pinOff"></div>
@@ -2407,7 +2408,7 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
       <div id="mgProgress"></div>
       <div id="mgList"></div>
       <div id="mgPickWrap">
-        <div class="mg-pick-h">목표에 추가할 책 <span>읽을 책·읽는 중에서 고르세요</span></div>
+        <div class="mg-pick-h">목표에 추가할 책</div>
         <div id="mgPick"></div>
       </div>
     </div>
@@ -2423,11 +2424,11 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
     </div>
     <div class="modal-body">
       <div class="field" style="margin-bottom:4px">
-        <textarea id="qcText" placeholder="인상 깊은 구절을 입력하거나, 아래에서 페이지 사진을 첨부하세요." style="min-height:120px"></textarea>
+        <textarea id="qcText" placeholder="인상 깊은 구절" style="min-height:120px"></textarea>
         <div class="photo-attach">
           <button type="button" class="btn small" id="qcPhotoBtn">📷 사진 첨부</button>
           <button type="button" class="btn small" data-hw="quick">✍️ 손글씨</button>
-          <span class="photo-hint" id="qcPhotoHint">페이지를 찍어 함께 보관하세요.</span>
+          <span class="photo-hint" id="qcPhotoHint"></span>
         </div>
         <div class="photo-grid" id="qcPhotoGrid"></div>
         <input type="file" id="qcPhotoInput" accept="image/*" multiple class="file-in">
@@ -2527,7 +2528,7 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
         </select>
         <div class="rd-hint" id="hbTargetNote"></div>
       </div>
-      <p class="rd-hint" style="margin-top:14px">'오늘 읽었어요'뿐 아니라 구절·사진·메모를 남기거나, 새 책을 등록하거나, 다 읽음으로 바꾼 날도 기록한 날로 세요.</p>
+      <p class="rd-hint" style="margin-top:14px">구절·사진·메모를 남기거나 책을 추가·완독한 날도 기록한 날로 세요.</p>
     </div>
     <div class="modal-foot">
       <button class="btn" data-hbclose>닫기</button>
@@ -2552,11 +2553,11 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
           <label class="hb-nt" for="hbNotifOn"><input type="checkbox" id="hbNotifOn"> 알림 받기</label>
           <input type="time" id="hbNotifTime" value="21:00" aria-label="알림 시각" disabled>
         </div>
-        <div class="rd-hint" id="hbNotifNote">기록하지 않은 날에만, 매일 다른 말로 알려요 — 읽는 중인 책의 쪽수, 예전에 남긴 문장, 이번 주 기록, 완독 기념일. 알림을 길게 누르면 ‘오늘 읽었어요’로 바로 기록돼요.</div>
+        <div class="rd-hint" id="hbNotifNote">기록하지 않은 날에만 알려요. 알림을 길게 누르면 바로 기록할 수 있어요.</div>
         <label for="hbNotifQuote" style="margin-top:12px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer"><input type="checkbox" id="hbNotifQuote" checked style="width:auto;flex:none;margin:0;min-height:0"> 남긴 문장을 잠금 화면에 보여 주기</label>
         <div id="hbNotifPreview"></div>
       </div>
-      <p class="rd-hint" style="margin-top:14px">알림은 이 아이폰 안에서만 예약돼요. 아이폰 설정 &gt; 오버북 &gt; 알림이 꺼져 있으면 오지 않아요.</p>
+      <p class="rd-hint" style="margin-top:14px">아이폰 설정 &gt; 오버북 &gt; 알림이 꺼져 있으면 오지 않아요.</p>
     </div>
     <div class="modal-foot"><button class="btn primary" data-ntclose>닫기</button></div>
   </div>
@@ -2569,7 +2570,7 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
       <button class="x" id="pfClose" aria-label="닫기">×</button>
     </div>
     <div class="modal-body">
-      <p class="pf-lead" id="pfLead">친구에게 보일 이름과 공개 범위를 정해 주세요. 나중에 메뉴 &gt; 설정 &gt; 프로필에서 바꿀 수 있어요.</p>
+      <p class="pf-lead" id="pfLead">나중에 메뉴 &gt; 설정 &gt; 프로필에서 바꿀 수 있어요.</p>
       <div class="field"><label for="frNick">닉네임 <span class="fr-mut">친구에게 이렇게 보여요</span></label>
         <input id="frNick" type="text" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예) 책읽는곰">
         <div class="pf-msg" id="frNickMsg"></div></div>
@@ -2627,7 +2628,7 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
         <textarea id="rpDetail" rows="3" maxlength="500" placeholder="어떤 점이 문제였는지 알려 주세요"></textarea>
       </div>
       <label class="rp-block" id="rpBlockRow"><input type="checkbox" id="rpBlock" checked> 이 사용자를 차단하기</label>
-      <p class="rd-hint" id="rpNote">신고 내용은 운영자만 볼 수 있어요. 확인한 뒤 필요한 조치를 해요.</p>
+      <p class="rd-hint" id="rpNote">신고 내용은 운영자만 볼 수 있어요.</p>
       <div class="ad-msg" id="rpMsg" role="status"></div>
       <div class="ad-foot">
         <button type="button" class="btn" data-rpclose>취소</button>
@@ -2649,7 +2650,6 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
         <button type="button" data-f="story" class="on">스토리 9:16</button><button type="button" data-f="feed">피드 4:5</button>
       </div>
       <div class="rc-frame"><img id="rcImg" alt="결산 카드 미리보기"></div>
-      <p class="rd-hint" style="text-align:center">인스타그램 스토리·카카오톡 프로필에 올리기 좋은 크기예요.</p>
     </div>
     <div class="modal-foot">
       <button class="btn" data-rcclose>닫기</button>
@@ -2665,7 +2665,6 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
       <button class="x" id="retroX">×</button>
     </div>
     <div class="modal-body">
-      <p class="photo-hint" style="margin-bottom:10px">실행한 결과를 한 줄로 남겨두면, 나중에 ‘실행됨’ 목록이 나만의 실행 일지가 됩니다.</p>
       <div class="field">
         <textarea id="retroText" rows="3" placeholder="예: 1차 지지선에서 매수, +8% 수익. 다만 물량을 너무 적게 넣었다"></textarea>
       </div>
@@ -2688,13 +2687,13 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
         <input id="iaTitle" type="text" placeholder="제목 (예: 새 앱 아이디어, 오늘의 생각)">
       </div>
       <div class="field" style="margin-bottom:4px">
-        <textarea id="iaBody" placeholder="생각을 자유롭게 적거나, 아래에서 공책 사진을 첨부하세요." style="min-height:140px"></textarea>
+        <textarea id="iaBody" placeholder="내용" style="min-height:140px"></textarea>
         <div class="photo-attach">
           <button type="button" class="btn small" id="iaPhotoBtn">📷 사진 첨부</button>
           <button type="button" class="btn small" data-hw="idea">✍️ 손글씨</button>
           <button type="button" class="btn small hide" id="iaOcrToBody">인식된 글자 → 내용에 넣기</button>
         </div>
-        <div class="photo-hint" style="margin-top:6px">복사한 이미지는 Ctrl+V(붙여넣기)로 바로 첨부할 수 있어요. 사진 아래에 메모를 남길 수 있어요.</div>
+        <div class="photo-hint paste-hint" style="margin-top:6px">복사한 이미지는 붙여넣기(Ctrl+V)로도 첨부돼요.</div>
         <div class="photo-grid" id="iaPhotoGrid"></div>
         <input type="file" id="iaPhotoInput" accept="image/*" multiple class="file-in">
       </div>
@@ -2707,18 +2706,18 @@ body.dark .cv-memo{background:rgba(15,20,29,.9);color:#E6EBF3}
         </select>
       </div>
       <div class="field" id="iaRetroField" style="display:none">
-        <label for="iaRetro">✅ 실행 회고 — 해보니 어땠나요?</label>
+        <label for="iaRetro">✅ 해보니 어땠나요?</label>
         <textarea id="iaRetro" rows="2" placeholder="실행한 결과를 한 줄로"></textarea>
       </div>
       <div class="field">
-        <label for="iaBook">📖 이 아이디어가 떠오른 책 (선택)</label>
+        <label for="iaBook">📖 떠오른 책 (선택)</label>
         <input type="hidden" id="iaBook" value="">
         <div class="bk-pick" id="iaBookPick">
           <div class="bk-chosen hide" id="iaBookChosen"></div>
-          <input id="iaBookQ" type="text" autocomplete="off" placeholder="책 제목이나 저자로 검색 (비워 두면 연결 안 함)" aria-autocomplete="list" aria-controls="iaBookList">
+          <input id="iaBookQ" type="text" autocomplete="off" placeholder="제목·저자로 찾기" aria-autocomplete="list" aria-controls="iaBookList">
           <div class="bk-list hide" id="iaBookList" role="listbox"></div>
         </div>
-        <label class="ia-page hide" id="iaPageRow"><span>몇 쪽에서?</span><input id="iaPage" type="number" inputmode="numeric" min="1" max="9999" placeholder="예) 142"><span style="color:var(--muted);font-size:12px">쪽 (선택)</span></label>
+        <label class="ia-page hide" id="iaPageRow"><span>몇 쪽에서?</span><input id="iaPage" type="number" inputmode="numeric" min="1" max="9999" placeholder="예) 142"><span style="color:var(--muted);font-size:12px">쪽</span></label>
       </div>
       <div class="field">
         <input id="iaTags" type="text" placeholder="태그 (쉼표로 구분 · 예: 사업, 글감)">
@@ -3475,7 +3474,7 @@ function renderTagCloud(){
   const counts=tagCounts();
   const tags=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]||a.localeCompare(b,'ko'));
   const inner=document.getElementById('tagCloudInner');
-  if(tags.length===0){ inner.innerHTML='<span class="tc-empty">'+(state.mode==='ideas'?'아직 태그가 없습니다. 아이디어에 태그를 달면 여기에 모입니다.':'아직 태그가 없습니다. 책에 태그를 달면 여기에 모입니다.')+'</span>'; return; }
+  if(tags.length===0){ inner.innerHTML='<span class="tc-empty">'+(state.mode==='ideas'?'아이디어에 태그를 달면 여기에 모여요.':'책에 태그를 달면 여기에 모여요.')+'</span>'; return; }
   const max=Math.max(...tags.map(t=>counts[t])), min=Math.min(...tags.map(t=>counts[t]));
   inner.innerHTML=tags.map(t=>{
     const sz=max===min?14:13+Math.round((counts[t]-min)/(max-min)*7);
@@ -4270,7 +4269,7 @@ function renderGoalEdit(){
   document.getElementById('glM').innerHTML=v(goalEdit.m); document.getElementById('glY').innerHTML=v(goalEdit.y);
   document.getElementById('glMNow').textContent=`${g.M}월에 ${g.doneM}권 읽었어요`; document.getElementById('glYNow').textContent=`${g.Y}년에 ${g.doneY}권 읽었어요`;
   document.querySelectorAll('#goalOverlay [data-gl]').forEach(x=>{ const k=x.dataset.gl[0], d=+x.dataset.gl.slice(1); x.disabled = d<0 ? goalEdit[k]<=0 : goalEdit[k]>=(k==='m'?99:999); });
-  const h=document.getElementById('glHint'); h.textContent = goalEdit.m ? `한 달 ${goalEdit.m}권이면 한 해에 ${goalEdit.m*12}권이에요.` : '한 달에 한 권부터 가볍게 시작해도 좋아요.';
+  const h=document.getElementById('glHint'); h.textContent = goalEdit.m ? `한 달 ${goalEdit.m}권이면 한 해에 ${goalEdit.m*12}권이에요.` : '';
 }
 async function saveGoalEdit(){
   const Y=new Date().getFullYear(), prev=goals[Y]||0, y=goalEdit.y;
@@ -4323,7 +4322,7 @@ function renderWeekBody(){
       h+=`<div class="rv-sec"><h3>이번 주에 다시 만나는 문장</h3><div class="rv-quotes"><div class="rv-q" data-bid="${p.id}"><div class="qt">“${esc(plainText(p.text))}”</div><div class="qs">『${esc(p.title)||'제목 없음'}』${p.author?' · '+esc(p.author):''}</div></div></div></div>`;
     }
   } else {
-    h+=`<div class="rv-empty">이번 주엔 아직 기록이 없어요.<br>한 줄이라도 남겨볼까요? ✏️</div>`;
+    h+=`<div class="rv-empty">이번 주엔 아직 기록이 없어요.</div>`;
   }
   const body=document.getElementById('weekBody');
   body.innerHTML=h;
@@ -4667,12 +4666,12 @@ function nrDays(b){
   const s=(b.dateStart||'').slice(0,10);
   if(!/^\d{4}-\d{2}-\d{2}$/.test(s)) return '';
   const n=Math.floor((Date.now()-Date.parse(s+'T00:00:00'))/86400000)+1;
-  return (n>0&&n<3650)?`${n}일째 읽는 중`:'';
+  return (n>0&&n<3650)?`${n}일째`:'';
 }
 function nrCard(b){
   const days=nrDays(b);
   return `<div class="nr-card" data-id="${b.id}">
-    <div class="nr-top" data-act="open">${nrCover(b)}<div class="nr-info"><div class="t">${esc(b.title)||'(제목 없음)'}</div><div class="a">${esc(b.author)||'저자 미상'}</div>${days?`<div class="nr-days">${days}</div>`:''}${progressLabel(b)?`<div class="nr-prog">${progressLabel(b)}</div>`:''}</div></div>
+    <div class="nr-top" data-act="open">${nrCover(b)}<div class="nr-info"><div class="t">${esc(b.title)||'(제목 없음)'}</div>${b.author?`<div class="a">${esc(b.author)}</div>`:''}${days?`<div class="nr-days">${days}</div>`:''}${progressLabel(b)?`<div class="nr-prog">${progressLabel(b)}</div>`:''}</div></div>
     <div class="nr-actions">${habitOn()?readBtnHTML(b):''}<button data-act="text" aria-label="구절·사진 남기기">✏️ 구절</button></div>
       </div>`;
 }
@@ -4728,7 +4727,7 @@ function openQuick(id){
   state.quickId=id; state.quickPhotos=[];
   document.getElementById('quickTitle').textContent=`『${b.title||'제목 없음'}』에 구절 추가`;
   document.getElementById('qcText').value='';
-  document.getElementById('qcPhotoHint').textContent='페이지를 찍어 함께 보관하세요.';
+  document.getElementById('qcPhotoHint').textContent='';
   renderQuickPhotos();
   open('quickOverlay');
   setTimeout(()=>document.getElementById('qcText').focus(),60);
@@ -5281,8 +5280,8 @@ function obNotifRenderPreview(){
   const wd=['일','월','화','수','목','금','토'];
   const back=NOTIF_BACK.map(x=>({ day:addDays(s.today,x.d), body:obNotifBackMsg(x.d,cfg).body, d:x.d }));
   const row=x=>`<div class="nt-pv"><span>${+x.day.slice(5,7)}/${+x.day.slice(8,10)} ${wd[new Date(x.day+'T12:00:00').getDay()]}</span><p>${esc(x.body)}</p></div>`;
-  el.innerHTML='<p class="nt-pv-h">앞으로 이렇게 알려 드려요</p>'+(items.length?items.map(row).join(''):'<p class="rd-hint">이번 주는 목표를 채워서 쉬어요.</p>')+'<p class="rd-hint">기록한 날과 목표를 채운 주의 남은 날은 쉬어요. 앱을 열 때마다 오늘부터 다시 짜요.</p>'
-    +'<p class="nt-pv-h">한동안 앱을 열지 않으면</p>'+back.map(row).join('')+'<p class="rd-hint">10일·14일·21일째에 한 번씩만 알리고 그 뒤로는 쉬어요.</p>';
+  el.innerHTML='<p class="nt-pv-h">앞으로 이렇게 알려 드려요</p>'+(items.length?items.map(row).join(''):'<p class="rd-hint">이번 주는 목표를 채워서 쉬어요.</p>')+'<p class="rd-hint">이번 주 목표를 채우면 남은 날은 쉬어요.</p>'
+    +'<p class="nt-pv-h">한동안 앱을 열지 않으면</p>'+back.map(row).join('')+'<p class="rd-hint">그 뒤로는 알리지 않아요.</p>';
 }
 (function wireHabit(){
   const ro=document.getElementById('readOverlay'), ho=document.getElementById('habitOverlay');
@@ -5629,8 +5628,7 @@ function openRestReview(b){
     <div class="rr-cal"><div class="rr-wk rr-hd"><span></span>${['월','화','수','목','금','토','일'].map(x=>`<i>${x}</i>`).join('')}</div>${cal}</div>
     <div class="rr-tiles">${tiles.map(t=>`<div class="rr-tile"><b>${t[1]}<small>${t[2]}</small></b><span>${t[0]}</span></div>`).join('')}</div>
     ${D.top?`<p class="rr-line">가장 자주 펼친 책은 <b>『${esc(D.top.title)}』</b> · ${D.top.n}일</p>`:''}
-    ${D.gift?`<p class="rr-line">이 쉼터에서 얻은 꾸미기 · <b>${esc(D.gift.name)}</b></p>`:''}
-    <p class="rr-end">다음 쉼터까지도 한 주에 한 칸씩, 천천히 올라가요.</p>`;
+    ${D.gift?`<p class="rr-line">이 쉼터에서 얻은 꾸미기 · <b>${esc(D.gift.name)}</b></p>`:''}`;
   open('restOverlay');
 }
 (function wireRestReview(){
@@ -5862,7 +5860,7 @@ function openDetail(id){
       const pv=(n.body||'').trim()||((n.shots||[]).map(s=>(s.text||'').trim()).find(Boolean)||'');
       return `<button class="d-idea" data-i="${n.id}"><div class="t">${n.page?`<span class="pg">p.${n.page}</span>`:'💡 '}${esc(n.title)||'(제목 없음)'}</div><div class="m">${when} · ${st.ic} ${st.label}</div>${pv?`<div class="p">${esc(pv)}</div>`:''}</button>`;
     }).join('');
-    sec.push(`<div class="d-sec"><div class="d-memo-h"><h4>이 책의 메모${linked.length?` ${linked.length}`:''}</h4><button type="button" class="d-memo-add" id="dMemoAdd">+ 메모 쓰기</button></div>${linked.length?`<div style="margin-top:10px">${items}</div>`:'<p class="d-memo-empty">이 책을 읽다 떠오른 생각을 남겨 보세요. 아이디어 탭에도 함께 모여요.</p>'}</div>`);
+    sec.push(`<div class="d-sec"><div class="d-memo-h"><h4>이 책의 메모${linked.length?` ${linked.length}`:''}</h4><button type="button" class="d-memo-add" id="dMemoAdd">+ 메모 쓰기</button></div>${linked.length?`<div style="margin-top:10px">${items}</div>`:'<p class="d-memo-empty">남긴 메모는 아이디어 탭에도 모여요.</p>'}</div>`);
   }
   { const rs=readsSecHTML(b); if(rs) sec.push(rs); }
   if(b.oneliner) sec.push(secP('한 줄 소개',b.oneliner));
@@ -6184,7 +6182,7 @@ function openEdit(id){
   refreshAiQuota();
   document.getElementById('deleteBtn').classList.toggle('hide',!id);
   document.getElementById('qInput').value=''; document.getElementById('lkResults').innerHTML=''; lkResults=[];
-  setQNote('표지·저자·출판사·출간연도를 자동으로 채웁니다. 인터넷 연결 필요.',false);
+  setQNote('',false);
   document.getElementById('aiInput').value=''; setAiNote(isLocal()?'AI 요약은 가입하면 하루 10회 쓸 수 있어요. 입력한 내용은 Google Gemini로 보내 요약해요.':'제목만 적어도 됩니다. 입력한 내용은 Google Gemini로 보내 요약해요.',false);
   const b=id?books.find(x=>x.id===id):null;
   document.getElementById('fTitle').value=b?.title||'';
@@ -6207,7 +6205,7 @@ function openEdit(id){
   state.rate=b?.rate||0; renderRateEdit(); updateCvThumb();
   state.photos=(b?.quoteShots||[]).map(s=>({id:s.id||uid(),img:s.img,text:s.text||'',path:s.path||''})); renderPhotoGrid();
   const em=document.querySelector('#editOverlay .modal'); if(em) em.classList.toggle('pick', !id);
-  setQNote(id?'표지·저자·출판사·출간연도를 자동으로 채웁니다. 인터넷 연결 필요.':'예) 데미안 · 사피엔스 · 책 뒤표지의 ISBN 숫자도 돼요',false);
+  setQNote('',false);
   open('editOverlay');
   if(!id) setTimeout(()=>{ try{ document.getElementById('qInput').focus(); }catch(e){} },250);
 }
@@ -6864,7 +6862,7 @@ document.getElementById('qManual').onclick=()=>{
   const v=document.getElementById('qInput').value.trim(), t=document.getElementById('fTitle');
   if(v && !t.value && !/^[0-9Xx\s-]+$/.test(v)) t.value=v;
   document.getElementById('lkResults').innerHTML='';
-  setQNote('표지·저자·출판사·출간연도를 자동으로 채웁니다. 인터넷 연결 필요.',false);
+  setQNote('',false);
   setTimeout(()=>{ try{ t.focus(); t.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){} },60);
 };
 document.getElementById('fCover').addEventListener('input',updateCvThumb);
@@ -6951,7 +6949,7 @@ function renderMonthGoal(){
     const pct=Math.round(done/list.length*100);
     prog.innerHTML=`<div class="mg-sum"><span><b>${done}/${list.length}권</b> 완독</span><span class="mg-days">${left===0?'이달 마지막 날':`${left}일 남음`}</span></div><div class="mg-bar"><i style="width:${pct}%"></i></div>${done===list.length?`<div class="mg-done-msg">🎉 ${m}월 목표 전부 완독! 대단해요.</div>`:''}`;
   } else {
-    prog.innerHTML=`<div class="mg-empty">아직 이달의 목표 책이 없어요. 아래에서 골라 담거나, 책 상세 화면의 <b>📌 이달 목표</b> 버튼으로 담을 수 있어요.</div>`;
+    prog.innerHTML=`<div class="mg-empty">아직 이달의 목표 책이 없어요.</div>`;
   }
   const item=(b,inGoal)=>{
     const cov=b.coverUrl?`<img src="${esc(b.coverUrl)}" alt="">`:'';
@@ -7369,7 +7367,7 @@ function renderShelfEdit(){
         <button type="button" class="se-ib" data-hdown="${i}" aria-label="${esc(c.name)} 아래로" ${i===hOrder.length-1?'disabled':''}>↓</button>
         <button type="button" class="se-ib se-eye ${on?'on':''}" data-heye="${id}" aria-pressed="${on}">${on?'보임':'숨김'}</button></li>`; }).join('')}</ul>
     <p class="se-sec">책장 선반</p>
-    <p class="se-hint">↑↓로 첫 화면 선반 순서를 바꾸고, ‘보임’을 눌러 숨길 수 있어요. 숨겨도 책은 그대로이고 ‘전체’와 검색에는 나와요. 책이 없는 선반은 첫 화면에 안 보여요.</p>
+    <p class="se-hint">숨겨도 책은 ‘전체’와 검색에 나와요. 책이 없는 선반은 첫 화면에 안 보여요.</p>
     <ul class="se-list">${ids.map((id,i)=>{ const t=shelfTargetFromId(id); if(!t) return ''; const on=!hidden.has(id);
       return `<li class="${on?'':'off'}"><span class="se-name"><i class="dot" style="background:${shelfDotOf(t)}"></i><span>${esc(shelfLabelOf(t))}</span><small>${counts[id]}권</small></span>
         <button type="button" class="se-ib" data-up="${i}" aria-label="위로" ${i===0?'disabled':''}>↑</button>
@@ -8198,9 +8196,9 @@ function openReport(ctx){
   const row=document.getElementById('rpBlockRow'), cb=document.getElementById('rpBlock');
   row.style.display = ctx.uid ? '' : 'none'; cb.checked=!!ctx.uid;
   document.getElementById('rpNote').textContent = ctx.kind==='request'
-    ? '신고하면 이 요청은 거절돼요. 신고 내용은 운영자만 볼 수 있고, 확인한 뒤 필요한 조치를 해요.'
-    : (ctx.kind==='rec' ? '신고하면 이 추천은 목록에서 지워져요. 신고 내용은 운영자만 볼 수 있고, 확인한 뒤 필요한 조치를 해요.'
-                        : '신고 내용은 운영자만 볼 수 있어요. 확인한 뒤 필요한 조치를 해요.');
+    ? '신고하면 이 요청은 거절돼요. 신고 내용은 운영자만 볼 수 있어요.'
+    : (ctx.kind==='rec' ? '신고하면 이 추천은 목록에서 지워져요. 신고 내용은 운영자만 볼 수 있어요.'
+                        : '신고 내용은 운영자만 볼 수 있어요.');
   const go=document.getElementById('rpGo'); go.disabled=true; go.textContent='신고하기';
   open('reportOverlay');
 }

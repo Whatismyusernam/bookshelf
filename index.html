@@ -5628,7 +5628,8 @@ function openRestReview(b){
     <div class="rr-cal"><div class="rr-wk rr-hd"><span></span>${['월','화','수','목','금','토','일'].map(x=>`<i>${x}</i>`).join('')}</div>${cal}</div>
     <div class="rr-tiles">${tiles.map(t=>`<div class="rr-tile"><b>${t[1]}<small>${t[2]}</small></b><span>${t[0]}</span></div>`).join('')}</div>
     ${D.top?`<p class="rr-line">가장 자주 펼친 책은 <b>『${esc(D.top.title)}』</b> · ${D.top.n}일</p>`:''}
-    ${D.gift?`<p class="rr-line">이 쉼터에서 얻은 꾸미기 · <b>${esc(D.gift.name)}</b></p>`:''}`;
+    ${D.gift?`<p class="rr-line">이 쉼터에서 얻은 꾸미기 · <b>${esc(D.gift.name)}</b></p>`:''}
+    <p class="rr-end">다음 쉼터까지도 한 주에 한 칸씩, 천천히 올라가요.</p>`;
   open('restOverlay');
 }
 (function wireRestReview(){
